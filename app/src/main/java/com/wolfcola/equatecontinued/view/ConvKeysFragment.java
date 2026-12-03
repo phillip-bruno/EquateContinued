@@ -121,6 +121,12 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
             if (mUnitType.size() > mNumConvButtons)
                 ((SecondaryTextButton) button).setSecondaryText((String) getText(R.string.ellipsis));
 
+            //if this is a currency-type unit, enable a spin indicator so the
+            //update progress can be shown in a corner without covering the
+            //unit name, keeping the button usable during the update
+            if (mUnitType.containsDynamicUnits() && mUnitType.isUnitDynamic(i))
+                ((SecondaryTextButton) button).setSpinIndicatorEnabled(true);
+
             //add to our list of convert buttons
             mConvButton.add(button);
 
@@ -269,9 +275,12 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
             return;
         displayText = textPrefix + displayText;
 
-        if (mUnitType.containsDynamicUnits() && mUnitType.isUpdating())
-            if (mUnitType.isUnitDynamic(buttonPos) && isAdded())
-                displayText = (String) getText(R.string.word_updating);
+        //during a dynamic unit update, spin the corner indicator instead of
+        //replacing the unit name with "Updating", so the buttons remain
+        //readable and usable with the previous rates
+        if (mUnitType.containsDynamicUnits() && mUnitType.isUnitDynamic(buttonPos))
+            ((SecondaryTextButton) mConvButton.get(buttonPos))
+                    .setSpinning(mUnitType.isUpdating());
 
         Button button = mConvButton.get(buttonPos);
 
