@@ -7,6 +7,9 @@
     <dimen name="button_ellipses_additional_offset_y">4dp</dimen>
     <dimen name="button_secondary_text_additional_offset_x">6dp</dimen>
     <dimen name="button_secondary_text_additional_offset_y">2dp</dimen>
+    <!--size of the rotating indicator shown on convert buttons during a
+        dynamic unit (currency / crypto) update-->
+    <dimen name="button_spin_indicator_size">14dp</dimen>
 
     <dimen name="ResultHistPadding">7dp</dimen>
     <dimen name="ResultPrevPadding">2dp</dimen>

@@ -4,8 +4,8 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
-import android.widget.Button;
 
 import androidx.core.content.ContextCompat;
 
@@ -14,6 +14,10 @@ import com.wolfcola.equatecontinued.R;
 
 class SecondaryTextButton extends androidx.appcompat.widget.AppCompatButton {
     protected static final int SECONDARY_FONT_PERCENTAGE = 70;
+    //delay between spin indicator frames (~30 fps)
+    private static final long SPIN_FRAME_DELAY_MS = 33L;
+    //degrees added to the indicator angle at each frame
+    private static final float SPIN_DEGREES_PER_FRAME = 12f;
 
     protected float mTextX;
     protected float mTextY;
@@ -35,6 +39,22 @@ class SecondaryTextButton extends androidx.appcompat.widget.AppCompatButton {
     //x and y coordinates for the secondary text
     protected float mSecXCord;
     protected float mSecYCord;
+
+    //spin indicator, drawn in a corner while dynamic units are updating so the
+    //unit name stays visible and the button remains usable with the old rates
+    private boolean mSpinIndicatorEnabled = false;
+    private boolean mSpinning = false;
+    private float mSpinAngle = 0f;
+    private Drawable mSpinDrawable;
+    private final Runnable mSpinTick = new Runnable() {
+        @Override
+        public void run() {
+            if (!mSpinning) return;
+            mSpinAngle = (mSpinAngle + SPIN_DEGREES_PER_FRAME) % 360f;
+            invalidate();
+            postDelayed(this, SPIN_FRAME_DELAY_MS);
+        }
+    };
 
 
     public SecondaryTextButton(Context context, AttributeSet attrs) {
@@ -59,6 +79,44 @@ class SecondaryTextButton extends androidx.appcompat.widget.AppCompatButton {
 
         // Disable Material 3's automatic backgroundTint which overrides custom drawables
         setBackgroundTintList(null);
+    }
+
+
+    /**
+     * Enable the spin indicator, which is drawn in a corner of the button while
+     * dynamic units are updating
+     */
+    public void setSpinIndicatorEnabled(boolean enabled) {
+        mSpinIndicatorEnabled = enabled;
+        if (enabled && mSpinDrawable == null) {
+            mSpinDrawable = ContextCompat.getDrawable(getContext(),
+                    R.drawable.spin_indicator);
+            if (mSpinDrawable != null) {
+                mSpinDrawable.mutate();
+                mSpinDrawable.setTint(mSecondaryTextColor);
+            }
+        }
+        invalidate();
+    }
+
+
+    /**
+     * Start/stop the spin indicator animation
+     */
+    public void setSpinning(boolean spinning) {
+        if (mSpinning == spinning) return;
+        mSpinning = spinning;
+        removeCallbacks(mSpinTick);
+        if (spinning)
+            postDelayed(mSpinTick, SPIN_FRAME_DELAY_MS);
+        invalidate();
+    }
+
+
+    @Override
+    protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        removeCallbacks(mSpinTick);
     }
 
 
@@ -130,7 +188,33 @@ class SecondaryTextButton extends androidx.appcompat.widget.AppCompatButton {
                     mSecXCord, mSecYCord, mSecondaryPaint);
         }
 
+        drawSpinIndicator(canvas);
+
         drawMainText(canvas);
+    }
+
+
+    /**
+     * Draw the rotating spin indicator in a corner when spinning is active
+     */
+    private void drawSpinIndicator(Canvas canvas) {
+        if (!mSpinIndicatorEnabled || !mSpinning || mSpinDrawable == null) return;
+
+        int margin = getContext().getResources()
+                .getDimensionPixelSize(R.dimen.button_ellipses_additional_offset_x);
+        int size = getContext().getResources()
+                .getDimensionPixelSize(R.dimen.button_spin_indicator_size);
+
+        //top-left corner, opposite the ellipses in the bottom-right
+        int left = getPaddingLeft() + margin;
+        int top = getPaddingTop() + margin;
+
+        mSpinDrawable.setBounds(left, top, left + size, top + size);
+
+        canvas.save();
+        canvas.rotate(mSpinAngle, left + size / 2f, top + size / 2f);
+        mSpinDrawable.draw(canvas);
+        canvas.restore();
     }
 
 
@@ -158,4 +242,3 @@ class SecondaryTextButton extends androidx.appcompat.widget.AppCompatButton {
         mSecYCord = mButtonHeight - 0 - mSecAdditionalYOffset;
     }
 }
-
