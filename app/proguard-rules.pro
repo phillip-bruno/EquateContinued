@@ -1,6 +1,9 @@
 # Project specific rules, appended to proguard-android-optimize.txt.
 
--dontobfuscate
+# Keep file names and line numbers so Play Console can de-obfuscate crash
+# stack traces using the mapping.txt bundled into the AAB.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
 -optimizations !field/removal/writeonly,!field/marking/private,!class/merging/*,!code/allocation/variable
 

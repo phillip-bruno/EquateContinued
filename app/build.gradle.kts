@@ -36,8 +36,8 @@ android {
         applicationId = "com.wolfcola.equatecontinued"
         minSdk = 33
         targetSdk = 37
-        versionCode = 32
-        versionName = "2.2.23"
+        versionCode = 33
+        versionName = "2.2.24"
 
         testApplicationId = "com.wolfcola.equatecontinued.test"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
