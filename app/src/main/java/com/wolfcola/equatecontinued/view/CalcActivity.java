@@ -358,10 +358,12 @@ public class CalcActivity extends AppCompatActivity
         int currentVersionNumber = 0;
 
         int savedVersionNumber = sharedPref.getInt(VERSION_KEY, 0);
+        String currentVersionName = "";
 
         try {
             PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
             currentVersionNumber = (int) PackageInfoCompat.getLongVersionCode(pi);
+            currentVersionName = pi.versionName;
         } catch (Exception e) {
             Log.e(TAG, "Failed to get version info", e);
         }
@@ -371,7 +373,7 @@ public class CalcActivity extends AppCompatActivity
             View view = inflater.inflate(R.layout.dialog_whatsnew, null);
             AlertDialog.Builder builder = new MaterialAlertDialogBuilder(this);
 
-            builder.setTitle(getText(R.string.whats_new))
+            builder.setTitle(getString(R.string.whats_new, currentVersionName))
                     .setMessage(getText(R.string.version_description))
                     .setPositiveButton(android.R.string.ok, (dialog, which) -> dialog.dismiss());
 

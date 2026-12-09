@@ -38,43 +38,24 @@ For a signed release build (`./gradlew assembleRelease`), see [Release Signing](
 
 ## Creating a New Release
 
-### 1. Bump the Version
+The version is taken from the git tag, so there is nothing to bump in `app/build.gradle.kts`. A tag `vMAJOR.MINOR.PATCH` produces `versionName` `MAJOR.MINOR.PATCH` and `versionCode` `MAJOR×10000 + MINOR×100 + PATCH` (e.g. `v2.2.25` → `2.2.25` / `20225`). Minor and patch must stay below 100.
 
-Edit **`app/build.gradle`** and increment both version fields in `defaultConfig`:
+### 1. (Optional) Update the release notes
 
-```groovy
-defaultConfig {
-    ...
-    versionCode XX          // increment by 1 each release
-    versionName "2.2.XX"    // follow semantic versioning: MAJOR.MINOR.PATCH
-}
-```
-
-Edit **`app/src/main/res/values/strings.xml`** and update the release notes:
+The "What's new" dialog shows the version automatically. If you want new text in it, edit **`app/src/main/res/values/strings.xml`**, then commit and push:
 
 ```xml
-<string name="whats_new">What is new in v2.2.XX</string>
 <string name="version_description">Short summary of this release.</string>
 ```
 
-### 2. Commit the Change
-
-```bash
-git add app/build.gradle app/src/main/res/values/strings.xml
-git commit -m "Bump version to 2.2.XX (versionCode XX)"
-git push origin master
-```
-
-### 3. Tag the Release
-
-Push a tag that matches your `versionName`:
+### 2. Tag the Release
 
 ```bash
 git tag v2.2.XX
 git push origin v2.2.XX
 ```
 
-The tag triggers the [CI/CD](#cicd) release build, which signs the APK and AAB and publishes a GitHub Release with auto-generated notes.
+The tag triggers the [CI/CD](#cicd) release build, which signs the APK and AAB and publishes a GitHub Release with auto-generated notes. Local builds use the most recent `v*` tag; untagged CI builds get `0.0.0-dev`.
 
 ## Release Signing
 
