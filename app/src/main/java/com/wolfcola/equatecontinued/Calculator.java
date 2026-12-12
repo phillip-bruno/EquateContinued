@@ -4,6 +4,8 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.text.Spanned;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.wolfcola.equatecontinued.unit.Unit;
 import com.wolfcola.equatecontinued.unit.UnitType;
 import com.wolfcola.equatecontinued.unit.UnitTypeList;
@@ -120,6 +122,16 @@ public class Calculator {
         if (mCalculator == null)
             mCalculator = new Calculator(c.getApplicationContext());
         return mCalculator;
+    }
+
+
+    /**
+     * Drops the singleton so the next {@link #getCalculator} builds a fresh
+     * instance from saved state. UI tests call this between tests.
+     */
+    @VisibleForTesting
+    public static void resetInstanceForTest() {
+        mCalculator = null;
     }
 
 

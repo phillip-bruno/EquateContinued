@@ -8,6 +8,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.wolfcola.equatecontinued.R;
 import com.wolfcola.equatecontinued.unit.Unit;
 import com.wolfcola.equatecontinued.unit.UnitCurrency;
@@ -18,7 +20,7 @@ import com.wolfcola.equatecontinued.view.ViewUtils;
 import java.io.IOException;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 
@@ -30,7 +32,8 @@ import java.util.concurrent.Executors;
 public class UnitUpdater {
     private static final String TAG = "UnitUpdater";
     private static final int UPDATE_TIMEOUT_MIN = 90;
-    private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor();
+    private static final Executor DEFAULT_EXECUTOR = Executors.newSingleThreadExecutor();
+    private static Executor sExecutor = DEFAULT_EXECUTOR;
     private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     //application context, so a rotation mid-update doesn't leak the activity
@@ -38,6 +41,15 @@ public class UnitUpdater {
 
     public UnitUpdater(Context context) {
         mContext = context.getApplicationContext();
+    }
+
+    /**
+     * Lets UI tests run rate updates inline, or hold them pending, instead of
+     * on the background thread. Pass null to restore the default executor.
+     */
+    @VisibleForTesting
+    public static void setExecutorForTest(Executor executor) {
+        sExecutor = executor == null ? DEFAULT_EXECUTOR : executor;
     }
 
     /**
@@ -53,7 +65,7 @@ public class UnitUpdater {
             ut.setUpdating(true);
             // perform the unit update using a separate thread so UI thread
             // doesn't get bogged down
-            EXECUTOR.execute(() -> {
+            sExecutor.execute(() -> {
                 ErrorCause error = isNetworkAvailable() ? updateRates(ut) : ErrorCause.NO_INTERNET;
                 MAIN_HANDLER.post(() -> onUpdateFinished(ut, forced, error));
             });
