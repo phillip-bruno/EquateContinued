@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.roborazzi)
 }
 
 // The app version comes from the git tag (vMAJOR.MINOR.PATCH); nothing to edit here.
@@ -59,8 +60,6 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
 
-        testApplicationId = "com.wolfcola.equatecontinued.test"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -74,6 +73,19 @@ android {
             )
         }
     }
+
+    testOptions {
+        unitTests {
+            // Robolectric UI tests need the merged resources, layouts and assets
+            isIncludeAndroidResources = true
+            all { it.maxHeapSize = "2g" }
+        }
+    }
+}
+
+// Golden images live in the repo so verifyRoborazziDebug can diff against them
+roborazzi {
+    outputDir.set(file("src/test/screenshots"))
 }
 
 kotlin {
@@ -96,11 +108,12 @@ dependencies {
     testImplementation(libs.mockito.core)
     testImplementation(libs.json)
 
-    androidTestImplementation(libs.mockito.android)
-    androidTestImplementation(libs.guava)
-    androidTestImplementation(libs.androidx.test.ext.junit)
-    androidTestImplementation(libs.androidx.test.rules)
-    androidTestImplementation(libs.espresso.core)
-    androidTestImplementation(libs.espresso.contrib)
-    androidTestImplementation(libs.espresso.idling.resource)
+    // Robolectric UI tests: behavior (Espresso) and screenshots (Roborazzi)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.junit.rule)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
+    testImplementation(libs.espresso.core)
+    testImplementation(libs.espresso.contrib)
 }

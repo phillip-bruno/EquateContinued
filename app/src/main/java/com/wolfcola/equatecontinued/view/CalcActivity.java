@@ -52,8 +52,10 @@ import java.util.Set;
 
 public class CalcActivity extends AppCompatActivity
         implements NavigationView.OnNavigationItemSelectedListener {
-    private static final String PRIVATE_PREF = "equate_app";
-    private static final String VERSION_KEY = "version_number";
+    @VisibleForTesting
+    public static final String PRIVATE_PREF = "equate_app";
+    @VisibleForTesting
+    public static final String VERSION_KEY = "version_number";
     private static final String TAG = "CalcActivity";
 
     private DrawerLayoutBinding mDrawerBinding;

@@ -94,13 +94,34 @@ Then add these secrets under **Settings → Secrets and variables → Actions**:
 | `KEY_ALIAS` | Key alias (e.g. `equate`) |
 | `KEY_PASSWORD` | Password for the key |
 
+## Tests
+
+Everything runs on the JVM with Robolectric, so no emulator or device is needed.
+
+```bash
+./gradlew testDebugUnitTest          # unit + UI behavior tests (screenshots are not compared)
+./gradlew verifyRoborazziDebug       # same, and fail if a screenshot differs from its golden
+./gradlew compareRoborazziDebug      # write *_compare.png diffs to app/build/outputs/roborazzi/
+./gradlew recordRoborazziDebug       # re-record the golden images after an intended UI change
+```
+
+- UI tests drive the real `CalcActivity`/`SettingsActivity` with Espresso. `CalcRobot` keeps the
+  old `clickButtons("C2E2+5%=")` string DSL (`a<n>`/`q<n>` click history items).
+- `CalcTestRule` starts each test from a clean calculator, with no network: currency updates run
+  on a test executor, so nothing reaches FloatRates or Coinpaprika.
+- Record golden images on Linux (WSL is fine) so text rendering matches CI. Review every changed
+  PNG before committing it.
+- Screens that show the version name (About, What's New) are covered by behavior tests only, since
+  the version differs between branch and tag builds.
+- Tests marked `@Ignore("known bug: …")` document current bugs; remove the `@Ignore` when fixing one.
+
 ## CI/CD
 
 GitHub Actions runs on every push and PR to `master`, and on `v*` tags:
 
 | Trigger | Jobs |
 |---|---|
-| Push / PR to `master` | Build debug APK, run JVM unit tests, compile instrumented tests, upload artifacts |
+| Push / PR to `master` | Build debug APK, run unit + UI tests and screenshot checks, upload artifacts (screenshot diffs on failure) |
 | `v*` tag | All of the above + signed release APK & AAB + GitHub Release |
 
 Workflow definition: [`.github/workflows/android.yml`](.github/workflows/android.yml)
@@ -120,8 +141,12 @@ app/src/main/
     drawable/                Button drawables, icons
     values/                  Light theme colours, styles, strings, dimensions
     values-night/            Dark theme colours
-app/src/test/                JVM unit tests (./gradlew test)
-app/src/androidTest/         Instrumented / Espresso tests (need a device or emulator)
+app/src/test/
+  java/.../                  JVM unit tests (Calculator, Expression)
+  java/.../ui/behavior/      UI behavior tests (Robolectric + Espresso)
+  java/.../ui/screenshot/    Screenshot tests (Roborazzi)
+  java/.../ui/testutil/      CalcTestRule, CalcRobot, snap()
+  screenshots/               Golden images for the screenshot tests
 ```
 
 ## Contributing
