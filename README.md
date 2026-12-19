@@ -1,65 +1,133 @@
 # Equate Continued
 
-A fast, open-source unit-converting calculator for Android. Type an expression, tap a source unit, tap a target unit, done.
+Equate Continued is a fast, open-source calculator for Android that also converts units. Type an expression, tap the unit to convert from, then tap the unit to convert to.
 
-**Example:** To convert 1/4 cup to tablespoons, type `1÷4`, press **cup**, then press **tbsp**.
+For example, to convert 1/4 cup to tablespoons, type `1÷4`, press **cup**, then press **tbsp**.
 
 ## Features
 
 - 15 unit categories with 430+ individual units, including length, weight, volume, temperature, energy, fuel economy, digital storage and currency
-- 98 live currencies with rates from [FloatRates](https://www.floatrates.com/), plus cryptocurrency via [Coinpaprika](https://coinpaprika.com/)
-- Historical USD inflation adjustment using CPI data (1913-2025)
-- Scientific calculator with order of operations, parentheses, and exponents
-- Instant result preview as you type
+- 98 live currencies with rates from [FloatRates](https://www.floatrates.com/), plus cryptocurrency from [Coinpaprika](https://coinpaprika.com/)
+- Historical USD inflation adjustment with CPI data (1913-2025)
+- Scientific calculator with order of operations, parentheses and exponents
+- Result preview as you type
 - Expression history with recall
-- Material You (Material 3) theming with full light/dark mode support
+- Material You (Material 3) theme with full light and dark mode support
 - Portrait and landscape layouts
-- Samsung Multi-Window support
 
 ## Requirements
 
 | | Version |
 |---|---|
-| Android | 8.0+ (API 26) |
-| Target SDK | 36 |
-| JDK (build) | 21 |
+| Minimum Android version | 13 (API 33) |
+| Target and compile SDK | API 37 |
+| JDK (for the build) | 21 |
 
-## Building
+To build the app, you need:
+
+- JDK 21. Set `JAVA_HOME` to it, or put its `java` command on your `PATH`. `./gradlew` stops if it cannot find Java.
+- The Android SDK, with SDK Platform 37. Android Studio installs the SDK. To tell Gradle where the SDK is, set `ANDROID_HOME`, or add `sdk.dir=/path/to/Android/Sdk` to `local.properties` in the project root. Android Studio writes `local.properties` for you when it opens the project. Git ignores this file.
+- The git tags of the repository. The build reads the app version from the tags (see [Release a new version](#release-a-new-version)). A normal `git clone` gets the tags.
+
+## Build the app
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/phillip-bruno/EquateContinued.git
+   cd EquateContinued
+   ```
+
+2. Build the debug APK:
+
+   ```bash
+   ./gradlew assembleDebug
+   ```
+
+   Gradle writes the APK to `app/build/outputs/apk/debug/`.
+
+3. Optional: install the debug APK on a connected device or emulator:
+
+   ```bash
+   ./gradlew installDebug
+   ```
+
+On Windows, use `gradlew.bat` in place of `./gradlew`. You can also open the project folder in Android Studio.
+
+For a signed release build, see [Release signing](#release-signing). Release builds use R8 to shrink and obfuscate the code. R8 writes its mapping file to `app/build/outputs/mapping/release/mapping.txt`.
+
+## Run the tests
+
+All tests run on the JVM with Robolectric. You do not need an emulator or a device.
 
 ```bash
-git clone https://github.com/phillip-bruno/EquateContinued.git
-cd EquateContinued
-./gradlew assembleDebug
+./gradlew testDebugUnitTest          # unit tests and UI behavior tests (does not compare screenshots)
+./gradlew verifyRoborazziDebug       # the same tests, and fails if a screenshot differs from its golden image
+./gradlew compareRoborazziDebug      # writes *_compare.png diff images to app/build/outputs/roborazzi/
+./gradlew recordRoborazziDebug       # records new golden images after an intended UI change
 ```
 
-The debug APK will be at `app/build/outputs/apk/debug/`.
+CI runs `verifyRoborazziDebug`. Run it before you open a pull request.
 
-For a signed release build (`./gradlew assembleRelease`), see [Release Signing](#release-signing).
-
-## Creating a New Release
-
-The version is taken from the git tag, so there is nothing to bump in `app/build.gradle.kts`. A tag `vMAJOR.MINOR.PATCH` produces `versionName` `MAJOR.MINOR.PATCH` and `versionCode` `MAJOR×10000 + MINOR×100 + PATCH` (e.g. `v2.2.25` → `2.2.25` / `20225`). Minor and patch must stay below 100.
-
-### 1. (Optional) Update the release notes
-
-The "What's new" dialog shows the version automatically. If you want new text in it, edit **`app/src/main/res/values/strings.xml`**, then commit and push:
-
-```xml
-<string name="version_description">Short summary of this release.</string>
-```
-
-### 2. Tag the Release
+To run one test class, add a `--tests` filter:
 
 ```bash
-git tag v2.2.XX
-git push origin v2.2.XX
+./gradlew testDebugUnitTest --tests '*CalcInputBehaviorTest'
 ```
 
-The tag triggers the [CI/CD](#cicd) release build, which signs the APK and AAB and publishes a GitHub Release with auto-generated notes. Local builds use the most recent `v*` tag; untagged CI builds get `0.0.0-dev`.
+If a test fails, open the HTML report at `app/build/reports/tests/testDebugUnitTest/index.html`.
 
-## Release Signing
+### Update the golden images
 
-One-time setup. The release build reads its signing config from environment variables:
+The golden images are in `app/src/test/screenshots/`. After an intended UI change, update them:
+
+1. Run `./gradlew recordRoborazziDebug` on Linux. WSL is fine. Linux gives the same text rendering as CI.
+2. Review every PNG that changed. Make sure that each change is one you intended.
+3. Commit the changed PNG files with your UI change.
+
+If the screenshot check fails in CI, download the `screenshot-diffs` artifact from the workflow run to see the differences.
+
+### How the UI tests work
+
+- The UI tests use Espresso to drive the real `CalcActivity` and `SettingsActivity`.
+- `CalcRobot` keeps the old string DSL, for example `clickButtons("C2E2+5%=")`. In this string, `a<n>` clicks the answer `n` results back in the history, and `q<n>` clicks the query `n` back.
+- `CalcTestRule` starts each test from a clean calculator with no network. Currency updates run on a test executor, so no test sends a request to FloatRates or Coinpaprika.
+- The About and What's New screens show the version name. The version name is different in branch builds and tag builds, so only behavior tests cover these screens, not screenshot tests.
+- A test marked `@Ignore("known bug: …")` documents a current bug. When you fix the bug, remove the `@Ignore`.
+
+## Release a new version
+
+The app version comes from the git tag. You do not edit `app/build.gradle.kts`. A tag `vMAJOR.MINOR.PATCH` sets:
+
+- `versionName` to `MAJOR.MINOR.PATCH`
+- `versionCode` to `MAJOR×10000 + MINOR×100 + PATCH`
+
+For example, the tag `v2.2.25` gives `versionName` `2.2.25` and `versionCode` `20225`. MINOR and PATCH must be less than 100. If they are not, the build fails.
+
+Local builds use the nearest `v*` tag in the history of the current commit. CI builds that do not run for a tag get the version `0.0.0-dev`.
+
+Before your first release, add the signing secrets to GitHub (see [GitHub secrets](#github-secrets)). The release build needs them to sign the APK and the AAB.
+
+1. Optional: change the release notes. The "What's new" dialog shows the version number automatically. To change its text, edit `version_description` in `app/src/main/res/values/strings.xml`:
+
+   ```xml
+   <string name="version_description">Short summary of this release.</string>
+   ```
+
+   Then commit and push the change.
+
+2. Tag the release and push the tag. Replace `X.Y.Z` with the new version:
+
+   ```bash
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+The tag starts the [CI/CD](#cicd) release build. CI signs the APK and the AAB, then publishes a GitHub Release with release notes that GitHub generates.
+
+## Release signing
+
+You configure signing one time. The release build reads its signing settings from these environment variables:
 
 | Variable | Default | Description |
 |---|---|---|
@@ -68,65 +136,54 @@ One-time setup. The release build reads its signing config from environment vari
 | `KEY_ALIAS` | `equate` | Key alias |
 | `KEY_PASSWORD` | *(empty)* | Password for the key |
 
-### Keystore Setup
+To build a signed release on your computer, set these variables. Then run:
 
-Generate a keystore if you don't have one:
+```bash
+./gradlew assembleRelease bundleRelease
+```
+
+Gradle writes the APK to `app/build/outputs/apk/release/` and the AAB to `app/build/outputs/bundle/release/`.
+
+### Make a keystore
+
+If you do not have a keystore, make one:
 
 ```bash
 keytool -genkeypair -v -keystore release-key.jks -alias equate \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-### GitHub Secrets
+The `.gitignore` file excludes `*.jks` and `*.keystore` files, so git does not track the keystore.
 
-For CI, encode the keystore:
+### GitHub secrets
 
-```bash
-base64 -w0 release-key.jks
-```
+CI needs the keystore and its passwords as GitHub secrets.
 
-Then add these secrets under **Settings → Secrets and variables → Actions**:
+1. Encode the keystore as Base64:
 
-| Secret | Description |
-|---|---|
-| `KEYSTORE_BASE64` | Base64-encoded keystore (output of the command above) |
-| `KEYSTORE_PASSWORD` | Password for the keystore file |
-| `KEY_ALIAS` | Key alias (e.g. `equate`) |
-| `KEY_PASSWORD` | Password for the key |
+   ```bash
+   base64 -w0 release-key.jks
+   ```
 
-## Tests
+2. In the GitHub repository, go to **Settings → Secrets and variables → Actions**. Add these secrets:
 
-Everything runs on the JVM with Robolectric, so no emulator or device is needed.
-
-```bash
-./gradlew testDebugUnitTest          # unit + UI behavior tests (screenshots are not compared)
-./gradlew verifyRoborazziDebug       # same, and fail if a screenshot differs from its golden
-./gradlew compareRoborazziDebug      # write *_compare.png diffs to app/build/outputs/roborazzi/
-./gradlew recordRoborazziDebug       # re-record the golden images after an intended UI change
-```
-
-- UI tests drive the real `CalcActivity`/`SettingsActivity` with Espresso. `CalcRobot` keeps the
-  old `clickButtons("C2E2+5%=")` string DSL (`a<n>`/`q<n>` click history items).
-- `CalcTestRule` starts each test from a clean calculator, with no network: currency updates run
-  on a test executor, so nothing reaches FloatRates or Coinpaprika.
-- Record golden images on Linux (WSL is fine) so text rendering matches CI. Review every changed
-  PNG before committing it.
-- Screens that show the version name (About, What's New) are covered by behavior tests only, since
-  the version differs between branch and tag builds.
-- Tests marked `@Ignore("known bug: …")` document current bugs; remove the `@Ignore` when fixing one.
+   | Secret | Description |
+   |---|---|
+   | `KEYSTORE_BASE64` | Base64-encoded keystore (the output of step 1) |
+   | `KEYSTORE_PASSWORD` | Password for the keystore file |
+   | `KEY_ALIAS` | Key alias (for example `equate`) |
+   | `KEY_PASSWORD` | Password for the key |
 
 ## CI/CD
 
-GitHub Actions runs on every push and PR to `master`, and on `v*` tags:
+GitHub Actions runs [`.github/workflows/android.yml`](.github/workflows/android.yml) on each push and pull request to `master`, and on each `v*` tag.
 
-| Trigger | Jobs |
+| Trigger | What CI does |
 |---|---|
-| Push / PR to `master` | Build debug APK, run unit + UI tests and screenshot checks, upload artifacts (screenshot diffs on failure) |
-| `v*` tag | All of the above + signed release APK & AAB + GitHub Release |
+| Push or pull request to `master` | Builds the debug APK. Runs the unit tests, the UI tests and the screenshot checks. Uploads the debug APK and the test reports. If a step fails, also uploads the screenshot diffs. |
+| `v*` tag | All of the above. Then builds the signed release APK and AAB, and publishes a GitHub Release with the APK, the AAB and the R8 mapping file. |
 
-Workflow definition: [`.github/workflows/android.yml`](.github/workflows/android.yml)
-
-## Project Structure
+## Project structure
 
 ```
 app/src/main/
