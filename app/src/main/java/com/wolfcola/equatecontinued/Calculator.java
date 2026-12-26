@@ -129,7 +129,7 @@ public class Calculator {
 
 
     private void toast(String msg) {
-        ViewUtils.toastLongCentered(msg, mAppContext);
+        ViewUtils.toastLong(msg, mAppContext);
     }
 
 

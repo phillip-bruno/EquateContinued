@@ -1,9 +1,12 @@
 package com.wolfcola.equatecontinued.unit.updater;
 
+import org.json.JSONException;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -34,27 +37,30 @@ public abstract class CurrencyURLParser {
      */
     public HashMap<String, Entry> downloadAndParse()
             throws IOException, CurrencyParseException {
-        InputStream stream = null;
+        String body;
+        try (InputStream stream = downloadUrl(mURL)) {
+            body = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+        }
+        return parse(body);
+    }
 
+    HashMap<String, Entry> parse(String body) throws CurrencyParseException {
         try {
-            stream = downloadUrl(mURL);
-            return parse(stream);
-        } finally {
-            if (stream != null) {
-                stream.close();
-            }
+            return extractEntries(body);
+        } catch (JSONException e) {
+            throw new CurrencyParseException(e);
         }
     }
 
 
     /**
      * Method that is implemented by children in different ways, used to parse
-     * the stream that is downloaded from the URL.
+     * the text that is downloaded from the URL.
      *
      * @return a HashMap with filled with up to date currencies, with the symbol
      * as the key and Entries as the values
      */
-    abstract HashMap<String, Entry> parse(InputStream stream) throws CurrencyParseException;
+    abstract HashMap<String, Entry> extractEntries(String body) throws JSONException;
 
 
     /**
@@ -99,8 +105,8 @@ public abstract class CurrencyURLParser {
      * Generic exception used when there are parsing errors
      */
     static class CurrencyParseException extends Exception {
-        public CurrencyParseException(String message) {
-            super(message);
+        CurrencyParseException(JSONException cause) {
+            super(cause);
         }
     }
 

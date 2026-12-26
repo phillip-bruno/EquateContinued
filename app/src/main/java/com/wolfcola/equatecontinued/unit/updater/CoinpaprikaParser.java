@@ -4,11 +4,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.HashMap;
 
@@ -24,44 +19,9 @@ public class CoinpaprikaParser extends CurrencyURLParser {
         super(COINPAPRIKA_API_URL);
     }
 
-    /**
-     * Takes a BufferReader and parses it into a String
-     *
-     * @param reader input BufferReader to read
-     * @return One long string from the buffer, with new lines separated with "\n"
-     * @throws IOException if this reader is closed or some other I/O error occurs.
-     */
-    private static String readAll(BufferedReader reader) throws IOException {
-        StringBuilder stringBuilder = new StringBuilder();
-        String line;
-        while ((line = reader.readLine()) != null) {
-            stringBuilder.append(line).append("\n");
-        }
-        return stringBuilder.toString();
-    }
-
-    /**
-     * Parse a stream of JSON data and extract crypto currency rates and times.
-     *
-     * @param stream input JSON stream to parse
-     * @return a HashMap with filled with up to date currencies, with the symbol
-     * as the key and Entries as the values
-     */
     @Override
-    HashMap<String, Entry> parse(InputStream stream) throws CurrencyParseException {
-        try {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    stream, StandardCharsets.UTF_8));
-
-            String jsonText = readAll(reader);
-            JSONArray jArray = new JSONArray(jsonText);
-            return extractEntries(jArray);
-        } catch (JSONException | IOException e) {
-            throw new CurrencyParseException(e.getMessage());
-        }
-    }
-
-    private HashMap<String, Entry> extractEntries(JSONArray jArray) throws JSONException {
+    HashMap<String, Entry> extractEntries(String body) throws JSONException {
+        JSONArray jArray = new JSONArray(body);
         HashMap<String, Entry> result = new HashMap<>();
         HashMap<String, Integer> bestRanks = new HashMap<>();
 

@@ -6,8 +6,6 @@ import static org.junit.Assert.assertNotNull;
 
 import org.junit.Test;
 
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 
 public class CoinpaprikaParserTest {
@@ -19,8 +17,7 @@ public class CoinpaprikaParserTest {
 
     private static HashMap<String, CurrencyURLParser.Entry> parse(String... tickers) throws Exception {
         String json = "[" + String.join(",", tickers) + "]";
-        return new CoinpaprikaParser().parse(
-                new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        return new CoinpaprikaParser().parse(json);
     }
 
     @Test

@@ -12,7 +12,7 @@ import android.widget.Button;
 import com.google.android.material.color.MaterialColors;
 import com.wolfcola.equatecontinued.Calculator;
 import com.wolfcola.equatecontinued.R;
-import com.wolfcola.equatecontinued.databinding.ActivityCalcBinding;
+import com.wolfcola.equatecontinued.databinding.CalcButtonPadBinding;
 
 /**
  * Handles all calculator button setup: click, long-click, extra-long-click,
@@ -33,7 +33,7 @@ public class ButtonManager {
     /**
      * Wire up all calculator buttons.
      */
-    public static void setup(ActivityCalcBinding b, Calculator calc, Callback callback) {
+    public static void setup(CalcButtonPadBinding b, Calculator calc, Callback callback) {
         // digits first, so a button's index is its digit value
         Button[] buttons = {
                 b.zeroButton, b.oneButton, b.twoButton, b.threeButton, b.fourButton,
@@ -110,7 +110,7 @@ public class ButtonManager {
     /**
      * Shows the current percent and EE preference on the percent button
      */
-    public static void refreshPercentButton(ActivityCalcBinding b, Calculator calc) {
+    public static void refreshPercentButton(CalcButtonPadBinding b, Calculator calc) {
         b.percentButton.setPrimaryText(calc.mPreferences.getPercentButMain());
         b.percentButton.setSecondaryText(calc.mPreferences.getPercentButSec());
         b.percentButton.invalidate();
@@ -132,7 +132,7 @@ public class ButtonManager {
         return "";
     }
 
-    private static void setupBackspaceHold(ActivityCalcBinding b, Callback callback) {
+    private static void setupBackspaceHold(CalcButtonPadBinding b, Callback callback) {
         final Context context = b.getRoot().getContext();
         final Drawable normalDrawable = b.backspaceButton.getBackground();
         //only accessibility services and keyboards use the click listener, because

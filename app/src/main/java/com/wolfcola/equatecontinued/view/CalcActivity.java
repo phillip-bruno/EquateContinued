@@ -156,7 +156,7 @@ public class CalcActivity extends AppCompatActivity
         }
 
 
-        ButtonManager.setup(mBinding, mCalc, new ButtonManager.Callback() {
+        ButtonManager.setup(mBinding.buttonPad, mCalc, new ButtonManager.Callback() {
             @Override
             public void onButtonPressed(String key) {
                 numButtonPressed(key);
@@ -362,7 +362,7 @@ public class CalcActivity extends AppCompatActivity
 
         updateScreen(true);
 
-        ViewUtils.toastCentered(getString(R.string.history_cleared), this);
+        ViewUtils.toast(getString(R.string.history_cleared), this);
     }
 
     /**
@@ -377,12 +377,12 @@ public class CalcActivity extends AppCompatActivity
         editor.clear();
         editor.apply();
 
-        ButtonManager.refreshPercentButton(mBinding, mCalc);
+        ButtonManager.refreshPercentButton(mBinding.buttonPad, mCalc);
         setupUnitTypePager();
 
         updateScreen(true);
 
-        ViewUtils.toastCentered(getString(R.string.calculator_reset), this);
+        ViewUtils.toast(getString(R.string.calculator_reset), this);
     }
 
     /**
@@ -645,7 +645,7 @@ public class CalcActivity extends AppCompatActivity
     public void onPause() {
         super.onPause();
         try {
-            Calculator.getCalculator(this).saveState();
+            mCalc.saveState();
         } catch (Exception e) {
             Log.e(TAG, "Failed to save calculator state", e);
         }

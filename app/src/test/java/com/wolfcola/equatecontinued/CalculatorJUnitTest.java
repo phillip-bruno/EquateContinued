@@ -5,6 +5,8 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.res.Resources;
 
+import com.wolfcola.equatecontinued.unit.UnitType;
+
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -341,41 +343,42 @@ public class CalculatorJUnitTest {
         assertEquals("-5.12", calc.toString());
     }
 
+    @Test
+    public void testUnits() {
+        Calculator calc = getTestCalc();
 
-//	public void testUnits(){
-//		Calculator calc = getTestCalc();
-//
-//		clickConvKey(Const.TEMP, Const.F, calc);
-//		loadStringToCalc("212", calc);
-//		clickConvKey(Const.TEMP, Const.C, calc);
-//		assertEquals("100", calc.toString());
-//		clickConvKey(Const.TEMP, Const.F, calc);
-//		assertEquals("212", calc.toString());
-//		clickConvKey(Const.TEMP, Const.K, calc);
-//		assertEquals("373.15", calc.toString());
-//		clickConvKey(Const.TEMP, Const.C, calc);
-//		assertEquals("100", calc.toString());
-//
-//		//1E900 yard to mm to yard should not hang
-//		loadStringToCalc("c1E900", calc);
-//		clickConvKey(Const.LENGTH, Const.YARD, calc);
-//		clickConvKey(Const.LENGTH, Const.MM, calc);
-//		assertEquals("9.144E902", calc.toString());
-//
-//		//501 in F to K, check 533.70556, back to F should be 501
-//		loadStringToCalc("c501", calc);
-//		clickConvKey(Const.TEMP, Const.F, calc);
-//		clickConvKey(Const.TEMP, Const.K, calc);
-//		clickConvKey(Const.TEMP, Const.F, calc);
-//		assertEquals("501", calc.toString());
-//
-//		loadStringToCalc("c456+3+6", calc);
-//		calc.setSelection(5,5);
-//		loadStringToCalc("b", calc);
-//		clickConvKey(Const.TEMP, Const.F, calc);
-//		clickConvKey(Const.TEMP, Const.K, calc);
-//		assertEquals(Solver.strSyntaxError, calc.toString());
-//	}
+        clickConvKey("key_temp", "\u00B0F", calc);
+        loadStringToCalc("212", calc);
+        clickConvKey("key_temp", "\u00B0C", calc);
+        assertEquals("100", calc.toString());
+        clickConvKey("key_temp", "\u00B0F", calc);
+        assertEquals("212", calc.toString());
+        clickConvKey("key_temp", "K", calc);
+        assertEquals("373.15", calc.toString());
+        clickConvKey("key_temp", "\u00B0C", calc);
+        assertEquals("100", calc.toString());
+
+        //1E900 yard to mm should not hang
+        loadStringToCalc("c1E900", calc);
+        clickConvKey("key_len", "yd", calc);
+        clickConvKey("key_len", "mm", calc);
+        assertEquals("9.144E902", calc.toString());
+
+        //501 in F to K, back to F should be 501
+        loadStringToCalc("c501", calc);
+        clickConvKey("key_temp", "\u00B0F", calc);
+        clickConvKey("key_temp", "K", calc);
+        clickConvKey("key_temp", "\u00B0F", calc);
+        assertEquals("501", calc.toString());
+
+        //the backspace leaves "456+" and "+6", which is a syntax error
+        loadStringToCalc("c456+3+6", calc);
+        calc.setSelection(5, 5);
+        loadStringToCalc("b", calc);
+        clickConvKey("key_temp", "\u00B0F", calc);
+        clickConvKey("key_temp", "K", calc);
+        assertEquals(Solver.strSyntaxError, calc.toString());
+    }
 
     @Test
     public void testNegateOperator() {
@@ -536,10 +539,12 @@ public class CalculatorJUnitTest {
         assertEquals("1.1282", calc.toString());
     }
 
-    private void clickConvKey(int unitTypePos, int convKeyPos, Calculator calc) {
-        calc.setCurrentUnitTypePos(unitTypePos);
+    private void clickConvKey(String unitTypeKey, String unitName, Calculator calc) {
+        calc.setCurrentUnitTypePos(calc.getUnitTypeIndex(unitTypeKey));
 
-        boolean requestConvert = calc.getCurrUnitType().selectUnit(convKeyPos);
+        UnitType type = calc.getCurrUnitType();
+        boolean requestConvert = type.selectUnit(
+                type.findButtonPositionforUnitArrayPos(type.findUnitPosInUnitArray(type.getUnit(unitName))));
 
         //this is normally performed in the convert key fragment, have to do this manually here
         if (requestConvert) {

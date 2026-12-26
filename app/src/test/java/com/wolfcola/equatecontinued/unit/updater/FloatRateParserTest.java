@@ -6,8 +6,6 @@ import static org.junit.Assert.assertFalse;
 import org.junit.After;
 import org.junit.Test;
 
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.TimeZone;
@@ -24,8 +22,7 @@ public class FloatRateParserTest {
         String json = "{\"eur\":{\"code\":\"EUR\",\"rate\":" + rate
                 + ",\"date\":\"Fri, 25 Dec 2026 14:55:04 GMT\"},"
                 + "\"chf\":{\"code\":\"CHF\",\"rate\":2,\"date\":\"no date\"}}";
-        return new FloatRateParser().parse(
-                new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+        return new FloatRateParser().parse(json);
     }
 
     @Test

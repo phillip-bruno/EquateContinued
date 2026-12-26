@@ -1,11 +1,9 @@
 package com.wolfcola.equatecontinued.view;
 
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -158,9 +156,7 @@ public class ResultListFragment extends Fragment {
                     int pos = getBindingAdapterPosition();
                     if (pos == RecyclerView.NO_POSITION) return false;
 
-                    Toast toast = Toast.makeText(view.getContext(), R.string.result_deleted, Toast.LENGTH_SHORT);
-                    toast.setGravity(Gravity.CENTER, 0, 0);
-                    toast.show();
+                    ViewUtils.toast(getString(R.string.result_deleted), view.getContext());
 
                     mResultArray.remove(pos);
                     notifyItemRemoved(pos);

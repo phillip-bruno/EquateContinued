@@ -45,17 +45,7 @@
         <item name="android:textColor">@drawable/button_text_color</item>
     </style>
 
-    <style name="CalcButton.Operator">
-        <item name="android:background">@drawable/accent_button</item>
-        <item name="android:textColor">@drawable/accent_button_text_color</item>
-    </style>
-
-    <style name="CalcButton.Equals">
-        <item name="android:background">@drawable/accent_button</item>
-        <item name="android:textColor">@drawable/accent_button_text_color</item>
-    </style>
-
-    <style name="CalcButton.Clear">
+    <style name="CalcButton.Accent">
         <item name="android:background">@drawable/accent_button</item>
         <item name="android:textColor">@drawable/accent_button_text_color</item>
     </style>
@@ -66,17 +56,6 @@
         <item name="android:textSize">20sp</item>
         <item name="android:padding">4dp</item>
         <item name="secondary_text_font_size_percentage">150</item>
-    </style>
-
-    <style name="SmallOperator">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_margin">@dimen/CalcButtonMargin</item>
-        <item name="android:textSize">30sp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="android:background">@drawable/op_button</item>
-        <item name="android:textColor">@drawable/button_text_color</item>
     </style>
 
     <style name="ResultText">

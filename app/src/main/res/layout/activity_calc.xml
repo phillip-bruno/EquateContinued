@@ -1,7 +1,6 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/calc_root" 
+    android:id="@+id/calc_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
@@ -13,7 +12,7 @@
         android:layout_height="0dp"
         android:background="?attr/colorSurface"
         android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@id/button_row_1"
+        app:layout_constraintBottom_toTopOf="@id/button_pad"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
@@ -53,9 +52,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="end"
                     android:layout_marginStart="@dimen/ResultPaddingLeft"
-                    android:layout_marginLeft="@dimen/ResultPaddingLeft"
                     android:layout_marginEnd="@dimen/ResultPadding"
-                    android:layout_marginRight="@dimen/ResultPadding"
                     android:gravity="end"
                     android:paddingLeft="@dimen/ResultPrevPadding"
                     android:paddingRight="@dimen/ResultPrevPadding"
@@ -74,9 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54sp"
                 android:layout_marginStart="@dimen/ResultPaddingLeft"
-                android:layout_marginLeft="@dimen/ResultPaddingLeft"
                 android:layout_marginEnd="@dimen/ResultPadding"
-                android:layout_marginRight="@dimen/ResultPadding"
                 android:background="?attr/colorSurface"
                 android:fontFamily="sans-serif-medium"
                 android:gravity="end|bottom"
@@ -111,205 +106,15 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Button row 1: C, %, ÷, ⌫ -->
-    <LinearLayout
-        android:id="@+id/button_row_1"
+    <include
+        android:id="@+id/button_pad"
+        layout="@layout/calc_button_pad"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="?attr/colorSurface"
-        app:layout_constraintBottom_toTopOf="@id/button_row_2"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/top_section"
-        app:layout_constraintVertical_weight="1">
-
-        <Button
-            android:id="@+id/clear_button"
-            style="@style/CalcButton.Clear"
-            android:text="@string/clear_button" />
-
-        <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-            android:id="@+id/percent_button"
-            style="@style/CalcButton.Operator"
-            app:primary_text="@string/percent_button"
-            app:secondary_text="@string/ee_button"
-            app:secondary_text_color="?attr/colorOnPrimaryContainer"
-            app:secondary_text_font_size_percentage="50" />
-
-        <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-            android:id="@+id/divide_button"
-            style="@style/CalcButton.Operator"
-            app:primary_text="@string/divide_button"
-            app:secondary_text="@string/invert_button"
-            app:secondary_text_color="?attr/colorOnPrimaryContainer"
-            app:secondary_text_font_size_percentage="50" />
-
-        <ImageButton
-            android:id="@+id/backspace_button"
-            style="@style/CalcButton.Operator"
-            android:adjustViewBounds="false"
-            android:contentDescription="@string/desc_backspace"
-            android:src="@drawable/ic_action_backspace"
-            android:tint="@drawable/accent_button_text_color" />
-    </LinearLayout>
-
-    <!-- Button row 2: 7, 8, 9, × -->
-    <LinearLayout
-        android:id="@+id/button_row_2"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="?attr/colorSurface"
-        app:layout_constraintBottom_toTopOf="@id/button_row_3"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/button_row_1"
-        app:layout_constraintVertical_weight="1">
-
-        <Button
-            android:id="@+id/seven_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/seven_button" />
-
-        <Button
-            android:id="@+id/eight_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/eight_button" />
-
-        <Button
-            android:id="@+id/nine_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/nine_button" />
-
-        <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-            android:id="@+id/multiply_button"
-            style="@style/CalcButton.Operator"
-            app:primary_text="@string/multiply_button"
-            app:secondary_text="@string/power_button"
-            app:secondary_text_color="?attr/colorOnPrimaryContainer" />
-    </LinearLayout>
-
-    <!-- Button row 3: 4, 5, 6, - -->
-    <LinearLayout
-        android:id="@+id/button_row_3"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="?attr/colorSurface"
-        app:layout_constraintBottom_toTopOf="@id/button_row_4"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/button_row_2"
-        app:layout_constraintVertical_weight="1">
-
-        <Button
-            android:id="@+id/four_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/four_button" />
-
-        <Button
-            android:id="@+id/five_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/five_button" />
-
-        <Button
-            android:id="@+id/six_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/six_button" />
-
-        <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-            android:id="@+id/minus_button"
-            style="@style/CalcButton.Operator"
-            app:primary_text="@string/minus_button"
-            app:secondary_text="@string/negate_button"
-            app:secondary_text_color="?attr/colorOnPrimaryContainer" />
-    </LinearLayout>
-
-    <!-- Button row 4: 1, 2, 3, + -->
-    <LinearLayout
-        android:id="@+id/button_row_4"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="?attr/colorSurface"
-        app:layout_constraintBottom_toTopOf="@id/button_row_5"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/button_row_3"
-        app:layout_constraintVertical_weight="1">
-
-        <Button
-            android:id="@+id/one_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/one_button" />
-
-        <Button
-            android:id="@+id/two_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/two_button" />
-
-        <Button
-            android:id="@+id/three_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/three_button" />
-
-        <Button
-            android:id="@+id/plus_button"
-            style="@style/CalcButton.Operator"
-            android:text="@string/plus_button" />
-    </LinearLayout>
-
-    <!-- Button row 5: 0, ., (), = -->
-    <LinearLayout
-        android:id="@+id/button_row_5"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="?attr/colorSurface"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/button_row_4"
-        app:layout_constraintVertical_weight="1">
-
-        <Button
-            android:id="@+id/zero_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/zero_button" />
-
-        <Button
-            android:id="@+id/decimal_button"
-            style="@style/CalcButton.Numb"
-            android:text="@string/decimal_button" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_margin="@dimen/CalcButtonMargin"
-            android:layout_weight="1"
-            android:background="?attr/colorSurface">
-
-            <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-                android:id="@+id/open_para_button"
-                style="@style/SmallOperator"
-                android:layout_marginRight="@dimen/CalcButtonMargin"
-                app:primary_text="@string/open_para_button"
-                app:secondary_text="@string/open_para_long_button"
-                app:secondary_text_font_size_percentage="45" />
-
-            <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-                android:id="@+id/close_para_button"
-                style="@style/SmallOperator"
-                android:layout_marginLeft="@dimen/CalcButtonMargin"
-                app:primary_text="@string/close_para_button"
-                app:secondary_text="@string/close_para_long_button"
-                app:secondary_text_font_size_percentage="45" />
-        </LinearLayout>
-
-        <com.wolfcola.equatecontinued.view.AnimatedHoldButton
-            android:id="@+id/equals_button"
-            tools:viewBindingType="Button"
-            style="@style/CalcButton.Equals"
-            app:pressed_color="?attr/colorPrimary"
-            app:primary_text="@string/equals_button"
-            app:secondary_text="@string/equals_secondary_text"
-            app:secondary_text_color="@color/equals_secondary_text_color_normal" />
-    </LinearLayout>
+        app:layout_constraintTop_toBottomOf="@id/top_section"
+        app:layout_constraintVertical_weight="5" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

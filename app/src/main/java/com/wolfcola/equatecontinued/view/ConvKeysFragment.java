@@ -1,12 +1,9 @@
 package com.wolfcola.equatecontinued.view;
 
-import android.content.Context;
-import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.Button;
 
 import androidx.appcompat.app.AlertDialog;
@@ -22,6 +19,7 @@ import com.wolfcola.equatecontinued.unit.UnitType;
 import com.wolfcola.equatecontinued.unit.UnitType.OnConvertKeyUpdateFinishedListener;
 
 import java.util.ArrayList;
+import java.util.function.IntConsumer;
 
 public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFinishedListener {
 
@@ -30,7 +28,6 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     //TODO use getPackageName() instead
     private static final String EXTRA_UNIT_TYPE_KEY = "com.wolfcola.equatecontinued.unit_type_key";
     private CalcViewModel mViewModel;
-    private UnitSearchDialogBuilder mSearchDialogBuilder;
     //holds UnitType for this fragment aka series of convert buttons
     private UnitType mUnitType;
     private ArrayList<Button> mConvButton;
@@ -58,7 +55,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
 
         String key = getArguments().getString(EXTRA_UNIT_TYPE_KEY);
 
-        mUnitType = Calculator.getCalculator(getActivity()).getUnitType(key);
+        mUnitType = mViewModel.getCalc().getUnitType(key);
         mUnitType.setDynamicUnitCallback(this);
     }
 
@@ -106,22 +103,8 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
 
             mMoreButton.setText(getText(R.string.more_button));
 
-            mMoreButton.setOnClickListener(view -> {
-                // use a list dialog with search when there are lots of units
-                if (mUnitType.size() > SEARCH_DIALOG_MIN_SIZE) {
-                    createSearchDialog(getText(R.string.more_button_search_hint),
-                            (adapterView, itemView, position, id) -> {
-                                mSearchDialogBuilder.cancelDialog();
-                                UnitSearchItem selectedItem = mSearchDialogBuilder.getItem(position);
-                                clickUnitButton(mUnitType
-                                        .findButtonPositionforUnitArrayPos(
-                                                selectedItem.getUnitPosition()));
-                            });
-                } else {
-                    createMoreUnitsDialog(getText(R.string.select_unit),
-                            (dialog, item) -> clickUnitButton(item + mNumConvButtons));
-                }
-            });
+            mMoreButton.setOnClickListener(view -> pickUnit(getText(R.string.select_unit),
+                    getText(R.string.more_button_search_hint), this::clickUnitButton));
         }
 
 
@@ -159,21 +142,10 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
                         + " " + getText(R.string.word_button)
                         + " " + getText(R.string.word_to) + ":";
 
-                // use a list dialog with search when there are lots of units
-                if (mUnitType.size() > SEARCH_DIALOG_MIN_SIZE) {
-                    createSearchDialog(title, (adapterView, itemView, position, id) -> {
-                        mSearchDialogBuilder.cancelDialog();
-                        UnitSearchItem selectedItem = mSearchDialogBuilder.getItem(position);
-                        mUnitType.swapUnits(buttonPos, mUnitType
-                                .findButtonPositionforUnitArrayPos(selectedItem.getUnitPosition()));
-                        refreshButtonText(buttonPos);
-                    });
-                } else {
-                    createMoreUnitsDialog(title, (dialog, item) -> {
-                        mUnitType.swapUnits(buttonPos, item + mNumConvButtons);
-                        refreshButtonText(buttonPos);
-                    });
-                }
+                pickUnit(title, title, pickedPos -> {
+                    mUnitType.swapUnits(buttonPos, pickedPos);
+                    refreshButtonText(buttonPos);
+                });
                 //consume the event so the release does not also select the unit
                 return true;
             });
@@ -193,37 +165,30 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     }
 
     /**
-     * Helper function to build a dialog box that list overflow units not shown
-     * on the screen.  Dialog lists has a cancel button.
+     * Shows a dialog to select a unit. Unit types with many units get a list of
+     * all units with a search field, others get a list of the units that are not
+     * on the screen.
      *
-     * @param title             to display at top of dialog box
-     * @param itemClickListener OnClickListener for when the user selects one of the
-     *                          units in the dialog list
+     * @param listTitle    title of the list without a search field
+     * @param searchHint   hint in the search field
+     * @param onUnitPicked gets the button position of the selected unit
      */
-    private void createMoreUnitsDialog(CharSequence title,
-                                       DialogInterface.OnClickListener itemClickListener) {
-        Context context = getActivity();
-        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(context);
-        builder.setTitle(title);
-        builder.setItems(mUnitType.getUndisplayedUnitNames(mNumConvButtons), itemClickListener);
-        builder.setNegativeButton(android.R.string.cancel, null);
-        AlertDialog alert = builder.create();
-        alert.show();
-    }
-
-    /**
-     * Helper function to build a list dialog box that has a search function
-     * Dialog lists has a cancel button.
-     *
-     * @param hint              hint that displays in the EditText search box
-     * @param itemClickListener OnClickListener for when the user selects one
-     *                          of the units in the dialog list
-     */
-    private void createSearchDialog(CharSequence hint,
-                                    AdapterView.OnItemClickListener itemClickListener) {
-        Context context = getActivity();
-        mSearchDialogBuilder = new UnitSearchDialogBuilder(mUnitType);
-        mSearchDialogBuilder.buildDialog(context, hint, itemClickListener);
+    private void pickUnit(CharSequence listTitle, CharSequence searchHint, IntConsumer onUnitPicked) {
+        if (mUnitType.size() > SEARCH_DIALOG_MIN_SIZE) {
+            UnitSearchDialogBuilder searchDialog = new UnitSearchDialogBuilder(mUnitType);
+            searchDialog.buildDialog(requireActivity(), searchHint, (adapterView, itemView, position, id) -> {
+                searchDialog.cancelDialog();
+                onUnitPicked.accept(mUnitType.findButtonPositionforUnitArrayPos(
+                        searchDialog.getItem(position).getUnitPosition()));
+            });
+        } else {
+            new MaterialAlertDialogBuilder(requireActivity())
+                    .setTitle(listTitle)
+                    .setItems(mUnitType.getUndisplayedUnitNames(mNumConvButtons),
+                            (dialog, item) -> onUnitPicked.accept(item + mNumConvButtons))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show();
+        }
     }
 
     public void refreshAllButtonsText() {
@@ -313,7 +278,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
         //Set select unit, also this will potentially call convert if we already have a selected unit
         boolean requestConvert = mUnitType.selectUnit(buttonPos);
 
-        Calculator calc = Calculator.getCalculator(getActivity());
+        Calculator calc = mViewModel.getCalc();
         //unit previously selected, we pressed another, do a convert
         if (requestConvert) {
             calc.convertFromTo(mUnitType.getPrevUnit(), mUnitType.getCurrUnit());
