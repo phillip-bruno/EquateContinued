@@ -9,10 +9,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Locale;
 
 /**
  * This class parses JSON stream from Coinpaprika of crypto
@@ -82,21 +80,14 @@ public class CoinpaprikaParser extends CurrencyURLParser {
                 if (bestRank != null && bestRank <= rank)
                     continue;
 
-                String last_updated = jObj.getString("last_updated");
-
                 JSONObject jObjUSD = jObj.getJSONObject("quotes").getJSONObject("USD");
 
                 // invert the price, want currencies in 1/$'s
                 double price = 1.0 / jObjUSD.getDouble("price");
+                if (!isValidRate(price))
+                    continue;
 
-                Date date = null;
-                SimpleDateFormat sdf =
-                        new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssX", Locale.US);
-                try {
-                    date = sdf.parse(last_updated);
-                } catch (java.text.ParseException ignored) {
-                    // leave the date unset rather than drop the rate
-                }
+                Date date = parseDate("yyyy-MM-dd'T'HH:mm:ssX", jObj.getString("last_updated"));
 
                 Entry entry = new Entry(price, symbol, date);
                 result.put(symbol, entry);

@@ -9,8 +9,6 @@ import java.util.GregorianCalendar;
 public class UnitCurrency extends Unit {
     public static final String DEFAULT_CURRENCY = "USD";
     private static final String JSON_LAST_UPDATE = "updated";
-    private static final String JSON_FRACTION_VALUE = "fraction";
-    private static final String JSON_FRACTION_PARENT = "parent";
     // default to no parent
     private static final String NO_PARENT = "no_parent";
     private String mParentCurrency = NO_PARENT;
@@ -74,8 +72,6 @@ public class UnitCurrency extends Unit {
         //only load in the time if the JSON object matches this UNIT
         if (success) {
             setUpdateDate(new Date(json.getLong(JSON_LAST_UPDATE)));
-            mFraction = json.getDouble(JSON_FRACTION_VALUE);
-            mParentCurrency = json.getString(JSON_FRACTION_PARENT);
         }
         return success;
     }
@@ -87,8 +83,6 @@ public class UnitCurrency extends Unit {
     public JSONObject toJSON() throws JSONException {
         JSONObject json = super.toJSON();
         json.put(JSON_LAST_UPDATE, mTimeLastUpdated.getTime());
-        json.put(JSON_FRACTION_VALUE, mFraction);
-        json.put(JSON_FRACTION_PARENT, mParentCurrency);
         return json;
     }
 
@@ -101,10 +95,7 @@ public class UnitCurrency extends Unit {
     }
 
     public long getTimeOfUpdate() {
-        if (mTimeLastUpdated != null)
-            return mTimeLastUpdated.getTime();
-        else
-            return 0;
+        return mTimeLastUpdated.getTime();
     }
 
 

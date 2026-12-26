@@ -1,6 +1,8 @@
 package com.wolfcola.equatecontinued.unit.updater;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 
 import org.junit.Test;
 
@@ -38,5 +40,19 @@ public class CoinpaprikaParserTest {
         assertEquals(2, parse(ranked, unranked).get("SC").price(), 0);
         assertEquals(2, parse(unranked, ranked).get("SC").price(), 0);
         assertEquals(4, parse(unranked).get("SC").price(), 0);
+    }
+
+    @Test
+    public void coinWithoutPriceIsSkipped() throws Exception {
+        assertFalse(parse(ticker("SC", 300, 0)).containsKey("SC"));
+        //a worse ranked coin with a price is better than no price
+        assertEquals(4, parse(ticker("SC", 300, 0), ticker("SC", 1500, 0.25)).get("SC").price(), 0);
+    }
+
+    @Test
+    public void unknownDateFormatUsesTheCurrentDate() throws Exception {
+        String ticker = ticker("SC", 300, 0.5).replace("2026-01-02T03:04:05Z", "yesterday");
+
+        assertNotNull(parse(ticker).get("SC").date());
     }
 }

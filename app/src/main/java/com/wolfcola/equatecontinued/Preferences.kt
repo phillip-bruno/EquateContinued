@@ -11,8 +11,11 @@ class Preferences {
     constructor()
 
     constructor(json: JSONObject) {
-        percentButMain = json.getString(JSON_PERCENT_BUT_MAIN)
-        percentButSec = json.getString(JSON_PERCENT_BUT_SEC)
+        // the two labels are always different, so the first one gives the second
+        if (json.optString(JSON_PERCENT_BUT_MAIN) == "EE") {
+            percentButMain = "EE"
+            percentButSec = "%"
+        }
     }
 
     fun toJSON(): JSONObject {

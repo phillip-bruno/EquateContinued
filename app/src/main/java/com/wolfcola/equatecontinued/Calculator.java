@@ -3,6 +3,8 @@ package com.wolfcola.equatecontinued;
 import android.content.Context;
 import android.content.res.Resources;
 import android.text.Spanned;
+import android.util.AtomicFile;
+import android.util.Log;
 
 import androidx.annotation.VisibleForTesting;
 
@@ -14,7 +16,6 @@ import com.wolfcola.equatecontinued.view.ViewUtils;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-import org.json.JSONTokener;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -30,6 +31,13 @@ public class Calculator {
     //precision for all calculations
     public static final int DISPLAY_PRECISION = 15;
     public static final int intCalcPrecision = DISPLAY_PRECISION + 2;
+    private static final String TAG = "Calculator";
+    /**
+     * Version of the saved file. Version 1 has no version number, and its history
+     * can contain button positions in place of unit array positions.
+     */
+    private static final int STATE_VERSION = 2;
+    private static final String JSON_VERSION = "version";
     private static final String FILENAME = "saved_data.json";
     private static final String JSON_RESULT_LIST = "result_list";
     private static final String JSON_UNIT_TYPE_LIST = "unit_type_array";
@@ -91,21 +99,7 @@ public class Calculator {
         mUnitTypeList = new UnitTypeList(appContext.getResources());
 
 
-        //over-right values above if this works
-        try {
-            loadState();
-        }
-        //might be from a JSON object not existing (app update)
-        catch (JSONException JE) {
-            //delete the problem JSON file
-            boolean del = mAppContext.deleteFile(FILENAME);
-            String message = "Calculator reset due to JSONException. JSON file "
-                    + (del ? "successfully" : "NOT") + " deleted.";
-            toast(message);
-            resetCalc(); //reset the calc and we should be good
-        } catch (Exception e) {
-            toast("Exception in Calculator.loadState():" + e);
-        }
+        loadState();
     }
 
     //------THIS IS FOR TESTING ONLY-----------------
@@ -139,31 +133,81 @@ public class Calculator {
     }
 
 
-    private void loadState() throws IOException, JSONException {
-        try (FileInputStream in = mAppContext.openFileInput(FILENAME)) {
-            String jsonString = new String(in.readAllBytes(), StandardCharsets.UTF_8);
-
-            // parse the JSON using JSONTokener
-            JSONObject jObjState = (JSONObject) new JSONTokener(jsonString).nextValue();
-            mExpression = new Expression(jObjState.getJSONObject(JSON_EXPRESSION), DISPLAY_PRECISION);
-            mPreferences = new Preferences(jObjState.getJSONObject(JSON_HINTS));
-
-            JSONArray jResultArray = jObjState.getJSONArray(JSON_RESULT_LIST);
-            // build the array of results from JSONObjects
-            for (int i = 0; i < jResultArray.length(); i++) {
-                mResultList.add(new Result(jResultArray.getJSONObject(i)));
-            }
-
-            mUnitTypeList = new UnitTypeList(mAppContext.getResources(),
-                    jObjState.getJSONObject(JSON_UNIT_TYPE_LIST));
-
+    /**
+     * Loads the saved file. Each section loads separately, so a section that
+     * cannot be read keeps its default values and does not remove the others.
+     */
+    private void loadState() {
+        JSONObject jObjState;
+        try (FileInputStream in = getStateFile().openRead()) {
+            jObjState = new JSONObject(new String(in.readAllBytes(), StandardCharsets.UTF_8));
         } catch (FileNotFoundException e) {
             // we will ignore this one, since it happens when we start fresh
+            return;
+        } catch (IOException | JSONException e) {
+            Log.e(TAG, "Failed to read the saved file", e);
+            toast(mAppContext.getString(R.string.saved_data_error));
+            return;
         }
+
+        //files from before the version number was added are version 1
+        int version = jObjState.optInt(JSON_VERSION, 1);
+
+        boolean isAllLoaded = loadSection(jObjState, JSON_EXPRESSION, json ->
+                mExpression = new Expression(json, DISPLAY_PRECISION));
+        isAllLoaded &= loadSection(jObjState, JSON_HINTS, json ->
+                mPreferences = new Preferences(json));
+        isAllLoaded &= loadSection(jObjState, JSON_UNIT_TYPE_LIST, json ->
+                mUnitTypeList = new UnitTypeList(mAppContext.getResources(), json));
+        isAllLoaded &= loadResultList(jObjState.optJSONArray(JSON_RESULT_LIST), version);
+
+        if (!isAllLoaded)
+            toast(mAppContext.getString(R.string.saved_data_error));
+    }
+
+    /**
+     * @return false if the section exists but cannot be read
+     */
+    private boolean loadSection(JSONObject state, String key, SectionLoader loader) {
+        if (!state.has(key)) return true;
+        try {
+            loader.load(state.getJSONObject(key));
+            return true;
+        } catch (JSONException | RuntimeException e) {
+            Log.e(TAG, "Failed to load the saved section " + key, e);
+            return false;
+        }
+    }
+
+    /**
+     * Loads the history. Skips the entries that cannot be read.
+     *
+     * @return false if an entry was skipped
+     */
+    private boolean loadResultList(JSONArray jResultArray, int version) {
+        if (jResultArray == null) return true;
+        boolean isAllLoaded = true;
+        for (int i = 0; i < jResultArray.length(); i++) {
+            try {
+                Result result = new Result(jResultArray.getJSONObject(i));
+                if (version < 2)
+                    result.repairUnitPositions(mUnitTypeList.get(result.getUnitTypeKey()));
+                mResultList.add(result);
+            } catch (JSONException | RuntimeException e) {
+                Log.e(TAG, "Failed to load history entry " + i, e);
+                isAllLoaded = false;
+            }
+        }
+        return isAllLoaded;
+    }
+
+    private AtomicFile getStateFile() {
+        return new AtomicFile(mAppContext.getFileStreamPath(FILENAME));
     }
 
     public void saveState() throws JSONException, IOException {
         JSONObject jObjState = new JSONObject();
+        jObjState.put(JSON_VERSION, STATE_VERSION);
         jObjState.put(JSON_EXPRESSION, mExpression.toJSON());
         jObjState.put(JSON_HINTS, mPreferences.toJSON());
 
@@ -174,10 +218,20 @@ public class Calculator {
 
         jObjState.put(JSON_UNIT_TYPE_LIST, mUnitTypeList.toJSON());
 
-        // write the file to disk
-        try (FileOutputStream out = mAppContext.openFileOutput(FILENAME, Context.MODE_PRIVATE)) {
+        // an atomic write keeps the old file if this write does not complete
+        AtomicFile file = getStateFile();
+        FileOutputStream out = file.startWrite();
+        try {
             out.write(jObjState.toString().getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(out);
+        } catch (IOException e) {
+            file.failWrite(out);
+            throw e;
         }
+    }
+
+    private interface SectionLoader {
+        void load(JSONObject json) throws JSONException;
     }
 
 

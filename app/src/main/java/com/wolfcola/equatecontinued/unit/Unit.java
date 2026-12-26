@@ -6,7 +6,7 @@ import org.json.JSONObject;
 import java.util.Locale;
 
 public abstract class Unit {
-    private static final String JSON_NAME = "name";
+    static final String JSON_NAME = "name";
     private static final String JSON_VALUE = "value";
 
 

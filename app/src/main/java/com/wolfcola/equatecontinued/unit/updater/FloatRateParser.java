@@ -8,12 +8,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Locale;
 
 /**
  * This class parses JSON feed from
@@ -77,32 +74,13 @@ public class FloatRateParser extends CurrencyURLParser {
             JSONObject currency = rawJson.getJSONObject(key);
             String name = currency.getString("code");
             double rate = currency.getDouble("rate");
-            Date date = parseDate(currency.getString("date"));
+            if (!isValidRate(rate))
+                continue;
+            Date date = parseDate("EEE, dd LLL yyyy HH:mm:ss z", currency.getString("date"));
 
             Entry entry = new Entry(rate, name, date);
             entries.put(name, entry);
         }
         return entries;
-    }
-
-    /**
-     * Attemps to parse the date from a String into a Date object. If this
-     * parsing is unsuccessful, the current date will be used.
-     *
-     * @param rawDate date in a format such as "Thu, 23 May 2019 00:00:01 GMT"
-     * @return a Date object with parsed date or current date if parsing error
-     */
-    private Date parseDate(String rawDate) {
-        SimpleDateFormat dateFormatter =
-                new SimpleDateFormat("EEE, dd LLL yyyy HH:mm:ss", Locale.US);
-
-        // attempt to parse the date, if there's an issue, just use the current date
-        Date date;
-        try {
-            date = dateFormatter.parse(rawDate);
-        } catch (ParseException e) {
-            date = new Date();
-        }
-        return date;
     }
 }

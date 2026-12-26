@@ -1,9 +1,14 @@
 package com.wolfcola.equatecontinued.unit;
 
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Locale;
 
 public class UnitHistCurrency extends Unit {
+    private static final String JSON_YEAR = "year";
+
     private final String mNamePrefix;
     private final String mLongNamePrefix;
 
@@ -23,6 +28,42 @@ public class UnitHistCurrency extends Unit {
         if (defaultStartYear - indexStartYear < values.size())
             mYearIndex = defaultStartYear - indexStartYear;
         setYearIndex(mYearIndex);
+    }
+
+    /**
+     * Saves the selected year. The value of the year always comes from the table.
+     */
+    @Override
+    protected JSONObject toJSON() throws JSONException {
+        JSONObject json = super.toJSON();
+        json.put(JSON_YEAR, getSelectedYear(mYearIndex));
+        return json;
+    }
+
+    @Override
+    protected boolean loadJSON(JSONObject json) throws JSONException {
+        //the saved name contains the year, for example "USD [1990]"
+        String name = json.getString(JSON_NAME);
+        String prefix = mNamePrefix + " [";
+        if (!name.startsWith(prefix) || !name.endsWith("]"))
+            return false;
+
+        //older files contain the year only in the name
+        int year = json.has(JSON_YEAR) ? json.getInt(JSON_YEAR)
+                : parseYear(name.substring(prefix.length(), name.length() - 1));
+        int index = year - mStartYearOffset;
+        if (index < 0 || index >= mHistoricalValueArray.size())
+            return false;
+        setYearIndex(index);
+        return true;
+    }
+
+    private static int parseYear(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
     }
 
     @Override

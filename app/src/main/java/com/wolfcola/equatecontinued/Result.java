@@ -3,6 +3,7 @@ package com.wolfcola.equatecontinued;
 import com.wolfcola.equatecontinued.unit.Unit;
 import com.wolfcola.equatecontinued.unit.UnitCurrency;
 import com.wolfcola.equatecontinued.unit.UnitHistCurrency;
+import com.wolfcola.equatecontinued.unit.UnitType;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -157,6 +158,27 @@ public class Result {
             else
                 mTimestamp = ((UnitCurrency) answerUnit).getTimeOfUpdate();
         }
+    }
+
+    /**
+     * Finds the unit positions again from the unit names. Old saved files can
+     * contain the position of the button, which is wrong after a unit swap.
+     *
+     * @param unitType of this result, null if it does not exist
+     */
+    void repairUnitPositions(UnitType unitType) {
+        if (!mContainsUnits || unitType == null) return;
+        mQueryUnitPosInUnitArray = repairUnitPosition(unitType, mQueryUnitText,
+                mQueryUnitPosInUnitArray);
+        mAnswerUnitPosInUnitArray = repairUnitPosition(unitType, mAnswerUnitText,
+                mAnswerUnitPosInUnitArray);
+    }
+
+    private static int repairUnitPosition(UnitType unitType, String name, int oldPos) {
+        Unit oldUnit = unitType.getUnitPosInUnitArray(oldPos);
+        if (oldUnit != null && oldUnit.toString().equals(name)) return oldPos;
+        int pos = unitType.findUnitPosInUnitArray(unitType.getUnit(name));
+        return pos == -1 ? oldPos : pos;
     }
 
     private String formatDate(Long ld) {

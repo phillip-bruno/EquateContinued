@@ -2,6 +2,7 @@ package com.wolfcola.equatecontinued.unit;
 
 import android.content.Context;
 import android.content.res.Resources;
+import android.util.Log;
 
 import com.wolfcola.equatecontinued.ResourceArrayParser;
 
@@ -18,6 +19,7 @@ import java.util.Set;
  */
 
 public class UnitTypeList {
+    private static final String TAG = "UnitTypeList";
     private static final String JSON_UNIT_TYPE_MAP = "unit_type_map";
     private static final String JSON_UNIT_TYPE_ORDER = "unit_type_order";
     private static final String JSON_UNIT_TYPE = "unit_type";
@@ -58,27 +60,35 @@ public class UnitTypeList {
 
         JSONArray jUnitTypeArray = json.getJSONArray(JSON_UNIT_TYPE_MAP);
 
-        //if we added another UnitType and total count is different than previous
-        // just use default
-        if (jUnitTypeArray.length() == mUnitTypes.size()) {
-            //Load in user settings to already assembled UnitType array
-            int i = 0;
-            for (String key : mUnitTypes.keySet()) {
-                mUnitTypes.get(key).loadJSON(jUnitTypeArray.getJSONObject(i));
-                i++;
+        //find each saved unit type by its name, because the saved list can have
+        //different unit types or a different order
+        for (int i = 0; i < jUnitTypeArray.length(); i++) {
+            try {
+                JSONObject jUnitType = jUnitTypeArray.getJSONObject(i);
+                for (UnitType unitType : mUnitTypes.values())
+                    unitType.loadJSON(jUnitType);
+            } catch (JSONException e) {
+                Log.e(TAG, "Failed to load saved unit type " + i, e);
             }
-
-            //load out the array or keys that define the desired order
-            JSONArray jUnitOrderArray = json.getJSONArray(JSON_UNIT_TYPE_ORDER);
-            ArrayList<String> temp = new ArrayList<>();
-            for (int k = 0; k < jUnitOrderArray.length(); k++) {
-                temp.add(jUnitOrderArray.getString(k));
-            }
-            mOrderedUnitKeys = temp;
-
-            //grab the current key
-            mCurrentKey = json.getString(JSON_UNIT_TYPE);
         }
+
+        //load out the array or keys that define the desired order. If the number
+        //of unit types changed, show all of them.
+        if (jUnitTypeArray.length() == mUnitTypes.size()) {
+            JSONArray jUnitOrderArray = json.getJSONArray(JSON_UNIT_TYPE_ORDER);
+            ArrayList<String> order = new ArrayList<>();
+            for (int k = 0; k < jUnitOrderArray.length(); k++) {
+                String key = jUnitOrderArray.getString(k);
+                if (mUnitTypes.containsKey(key) && !order.contains(key))
+                    order.add(key);
+            }
+            mOrderedUnitKeys = order;
+        }
+
+        //grab the current key
+        String currentKey = json.getString(JSON_UNIT_TYPE);
+        if (mUnitTypes.containsKey(currentKey))
+            mCurrentKey = currentKey;
     }
 
     /**

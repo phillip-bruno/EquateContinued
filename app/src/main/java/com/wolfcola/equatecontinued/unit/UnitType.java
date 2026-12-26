@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.LinkedHashSet;
 
 /**
  * Holds the units of one type (for example Length), their display order, and
@@ -63,7 +64,7 @@ public class UnitType {
      *             to load.
      */
     public void loadJSON(JSONObject json) throws JSONException {
-        //Check to make we have the right saved JSON, else leave
+        //Check to make sure we have the right saved JSON, else leave
         if (!getUnitTypeName().equals(json.getString(JSON_NAME)))
             return;
 
@@ -71,22 +72,36 @@ public class UnitType {
         //note that no other type of unit is loaded
         if (containsDynamicUnits()) {
             JSONArray jUnitArray = json.getJSONArray(JSON_UNIT_ARRAY);
-            for (int i = 0; i < jUnitArray.length(); i++) {
-                getUnit(i).loadJSON(jUnitArray.getJSONObject(i));
+            //the saved list can be longer than the list in this version
+            int savedSize = Math.min(jUnitArray.length(), size());
+            for (int i = 0; i < savedSize; i++) {
+                mUnitArray.get(i).loadJSON(jUnitArray.getJSONObject(i));
             }
         }
 
         mCurrUnit = getUnitPosInUnitArray(json.getInt(JSON_CURR_UNIT_POS_IN_ARRAY));
-        mIsUnitSelected = json.getBoolean(JSON_IS_SELECTED);
+        mIsUnitSelected = mCurrUnit != null && json.getBoolean(JSON_IS_SELECTED);
         setLastUpdateTime(new Date(json.getLong(JSON_UPDATE_TIME)));
 
-        JSONArray jUnitDisOrder = json.getJSONArray(JSON_UNIT_DISP_ORDER);
-        mUnitDisplayOrder.clear();
+        loadUnitDisplayOrder(json.getJSONArray(JSON_UNIT_DISP_ORDER));
+    }
+
+    /**
+     * Loads the button order. Skips the positions that do not exist in this
+     * version, and adds the units that are not in the saved order.
+     */
+    private void loadUnitDisplayOrder(JSONArray jUnitDisOrder) throws JSONException {
+        LinkedHashSet<Integer> order = new LinkedHashSet<>();
         for (int i = 0; i < jUnitDisOrder.length(); i++) {
-            mUnitDisplayOrder.add(jUnitDisOrder.getInt(i));
+            int pos = jUnitDisOrder.getInt(i);
+            if (pos >= 0 && pos < size())
+                order.add(pos);
         }
-        //fill in the remaining if missing (if we added a unit)
-        fillUnitDisplayOrder();
+        for (int pos = 0; pos < size(); pos++)
+            order.add(pos);
+
+        mUnitDisplayOrder.clear();
+        mUnitDisplayOrder.addAll(order);
     }
 
     /**

@@ -113,6 +113,7 @@
     <string name="copied_text">Copied: \"%1$s\"</string>
     <string name="button_changed_to">Button changed to %1$s</string>
     <string name="history_cleared">History cleared</string>
+    <string name="saved_data_error">Some saved data could not be read</string>
     <string name="calculator_reset">Calculator reset</string>
     <string name="result_deleted">Result Deleted</string>
 </resources>
