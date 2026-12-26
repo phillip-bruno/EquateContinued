@@ -89,7 +89,7 @@
     <string name="find_unit">Find Unit</string>
 
     <string name="whats_new">What is new in v%1$s</string>
-    <string name="version_description">Adds crypto bug fix from ElucGeek.</string>
+    <string name="version_description">Fixes crashes, wrong conversions and unit search. Protects your saved history. Makes the calculator work with screen readers. Updates the rates of NEO, IOTA, Golem and the Caribbean guilder again.</string>
 
     <!-- Unit Names -->
     <!--These names should not get translated, they're used internally only-->
