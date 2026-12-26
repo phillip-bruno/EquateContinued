@@ -43,15 +43,11 @@ public class Expression {
     private int mSelectionEnd;
     //stores whether or not this expression was just solved
     private boolean mSolved;
-    private NumFormat mNumFormat = NumFormat.NORMAL;
     //list of indexes of characters to highlight
     private final ArrayList<Integer> mHighlightedCharList;
     private final String[][] substituteChars = new String[][]{{"[\u00f7\u00B7]", "/"}, //alt-246
             {"[x\u00d7]", "*"},//alt-0215,249,250
             {"[\u0096\u0097]", "-"}}; //alt-0151,0150
-
-    //the following is a more concise version, but doesn't work with NP++ due to the | in the lookbehind
-    //public static final String regexGroupedNonNegNumber = "((?:(?<=^|[*+/])\\-)?\\d*\\.?\\d+\\.?(?:E[\\-\\+]?\\d+)?)";
 
     public Expression(int displayPrecision) {
         clearExpression();
@@ -71,10 +67,6 @@ public class Expression {
         this(displayPrecision);
         replaceExpression(json.getString(JSON_EXPRESSION));
         mPreciseResult = json.getString(JSON_PRECISE);
-        //TODO this is breaking
-        //		mSelectionStart = json.getInt(JSON_START);
-        //		mSelectionEnd = json.getInt(JSON_END);
-
         //older saves stored the solved flag under JSON_END by mistake
         setSolved(json.optBoolean(JSON_SOLVED, json.optBoolean(JSON_END)));
     }
@@ -92,7 +84,6 @@ public class Expression {
         mSelectionEnd = exp.getSelectionEnd();
         mSelectionStart = exp.getSelectionStart();
         mSolved = exp.isSolved();
-        mNumFormat = exp.mNumFormat;
         mHighlightedCharList = new ArrayList<>(exp.getHighlighted());
     }
 
@@ -110,7 +101,6 @@ public class Expression {
         String format = engStr ? "##0.0E0" : "0.0E0";
         //force '.' as the decimal separator; the rest of the parser assumes it
         DecimalFormat formatter = new DecimalFormat(format, DecimalFormatSymbols.getInstance(Locale.US));
-        //formatter.setRoundingMode(RoundingMode.HALF_UP);
         formatter.setMinimumFractionDigits(digits);
         return formatter.format(bd);
     }
@@ -529,9 +519,6 @@ public class Expression {
         if (isInvalid() || isEmpty())
             return;
 
-        //save current numformat (used to tell if we want to show eng prefix)
-        setFormat(numFormat);
-
         //if formatting messed ("-", "(())"), or number too big, throw error
         BigDecimal bd = new BigDecimal(getExpression(), mMCDisplay);
 
@@ -738,14 +725,6 @@ public class Expression {
 
     public void setSelectionToEnd() {
         setSelection(length(), length());
-    }
-
-    public NumFormat getNumFormat() {
-        return mNumFormat;
-    }
-
-    public void setFormat(NumFormat numFormat) {
-        this.mNumFormat = numFormat;
     }
 
     public boolean isSolved() {

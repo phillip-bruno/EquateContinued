@@ -4,9 +4,7 @@ import android.content.res.Resources;
 
 import com.wolfcola.equatecontinued.Calculator;
 import com.wolfcola.equatecontinued.ExpSeparatorHandler;
-import com.wolfcola.equatecontinued.Expression;
 import com.wolfcola.equatecontinued.R;
-import com.wolfcola.equatecontinued.SISuffixHelper;
 
 /**
  * Builds formatted display text from Calculator state. Handles separator
@@ -43,11 +41,6 @@ public class DisplayFormatter {
                 selStart += mTextPrefix.length();
                 selEnd += mTextPrefix.length();
             }
-        }
-
-        if (calc.isSolved() &&
-                calc.getNumberFormat() == Expression.NumFormat.ENGINEERING) {
-            mTextSuffix = " " + SISuffixHelper.getSuffixName(mExpressionText);
         }
 
         return new int[]{selStart, selEnd};

@@ -54,9 +54,7 @@ public abstract class Unit {
     protected JSONObject toJSON() throws JSONException {
         JSONObject json = new JSONObject();
 
-        //json.put(JSON_TYPE, this.getClass().getSimpleName());
         json.put(JSON_NAME, toString());
-        //json.put(JSON_LONG_NAME, getLongName());
         json.put(JSON_VALUE, getValue());
         return json;
     }
@@ -83,10 +81,6 @@ public abstract class Unit {
 
     void setAbbreviation(String name) {
         mAbbreviation = name;
-    }
-
-    public String getLowercaseGenericLongName() {
-        return getLongName().toLowerCase(Locale.US);
     }
 
     public String getLowercaseLongName() {

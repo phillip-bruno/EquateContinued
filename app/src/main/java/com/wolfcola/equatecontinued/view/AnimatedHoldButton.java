@@ -10,8 +10,6 @@ import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
 
-import androidx.core.content.ContextCompat;
-
 import com.google.android.material.color.MaterialColors;
 import com.wolfcola.equatecontinued.R;
 
@@ -22,7 +20,6 @@ public class AnimatedHoldButton extends SecondaryTextButton {
             getDimensionPixelSize(R.dimen.button_secondary_text_additional_offset_x);
     protected float mSecAdditionalYOffset = getContext().getResources().
             getDimensionPixelSize(R.dimen.button_secondary_text_additional_offset_y);
-
 
     private OnClickListener mClickListen = null;
     private OnLongClickListener mLongClickListen = null;

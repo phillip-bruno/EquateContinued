@@ -3,15 +3,11 @@ package com.wolfcola.equatecontinued.view;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.Button;
-import android.widget.EditText;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
@@ -33,8 +29,6 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     //used for the extra
     //TODO use getPackageName() instead
     private static final String EXTRA_UNIT_TYPE_KEY = "com.wolfcola.equatecontinued.unit_type_key";
-    private static final int NUM_MORE_FAVORITES = 3;
-    private static final int NUM_UNITS_REQUIRED_FOR_FAVORITES = 25;
     private CalcViewModel mViewModel;
     private UnitSearchDialogBuilder mSearchDialogBuilder;
     //holds UnitType for this fragment aka series of convert buttons
@@ -125,11 +119,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
                             });
                 } else {
                     createMoreUnitsDialog(getText(R.string.select_unit),
-                            (dialog, item) -> {
-                                clickUnitButton(item + mNumConvButtons);
-                                updateFavorites(item + mNumConvButtons);
-                            },
-                            (dialog, item) -> createCustomUnitDialog());
+                            (dialog, item) -> clickUnitButton(item + mNumConvButtons));
                 }
             });
         }
@@ -182,7 +172,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
                     createMoreUnitsDialog(title, (dialog, item) -> {
                         mUnitType.swapUnits(buttonPos, item + mNumConvButtons);
                         refreshButtonText(buttonPos);
-                    }, null);
+                    });
                 }
                 return false;
             });
@@ -210,15 +200,12 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
      *                          units in the dialog list
      */
     private void createMoreUnitsDialog(CharSequence title,
-                                       DialogInterface.OnClickListener itemClickListener,
-                                       DialogInterface.OnClickListener customClickListener) {
+                                       DialogInterface.OnClickListener itemClickListener) {
         Context context = getActivity();
         AlertDialog.Builder builder = new MaterialAlertDialogBuilder(context);
         builder.setTitle(title);
         builder.setItems(mUnitType.getUndisplayedUnitNames(mNumConvButtons), itemClickListener);
         builder.setNegativeButton(android.R.string.cancel, null);
-//		if(customClickListener != null)
-//			builder.setNeutralButton(getText(R.string.more_button_custom_unit), customClickListener);
         AlertDialog alert = builder.create();
         alert.show();
     }
@@ -235,34 +222,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
                                     AdapterView.OnItemClickListener itemClickListener) {
         Context context = getActivity();
         mSearchDialogBuilder = new UnitSearchDialogBuilder(mUnitType);
-        CalcActivity ca = (CalcActivity) getActivity();
-        //TODO not sure if the idleResource should be accessed this way...
-        mSearchDialogBuilder.buildDialog(context, hint, ca.getIdlingResource(), itemClickListener);
-    }
-
-    private void createCustomUnitDialog() {
-        AlertDialog.Builder builder = new MaterialAlertDialogBuilder(getActivity());
-        builder.setTitle("Create New Unit:");
-
-        Context context = getActivity();
-        final EditText filterEditText = new EditText(context);
-        final TextView textView = new TextView(context);
-
-        filterEditText.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_search_white, 0, 0, 0);
-        filterEditText.setInputType(InputType.TYPE_CLASS_TEXT);
-        filterEditText.setHint("ie Dollars");
-
-        textView.setText("Unit Name:");
-
-        LinearLayout layout = new LinearLayout(context);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.addView(textView);
-        layout.addView(filterEditText);
-        builder.setView(layout);
-
-        builder.setNegativeButton(android.R.string.cancel, null);
-        AlertDialog alert = builder.create();
-        alert.show();
+        mSearchDialogBuilder.buildDialog(context, hint, itemClickListener);
     }
 
     public void refreshAllButtonsText() {
@@ -391,18 +351,6 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
         }
     }
 
-    private void updateFavorites(int clickedButtonPos) {
-        //only populate a favorite units if we have a min numb items in the dialog
-        if (NUM_UNITS_REQUIRED_FOR_FAVORITES > (mUnitType.size()))
-            return;
-
-        int indexLastMoreFav = mNumConvButtons + NUM_MORE_FAVORITES - 1;
-
-        mUnitType.swapUnits(clickedButtonPos, indexLastMoreFav);
-        mUnitType.rotateUnitSublist(mNumConvButtons, indexLastMoreFav + 1);
-        mUnitType.sortUnitSublist(indexLastMoreFav + 1, mUnitType.size());
-    }
-
     /**
      * Clears the button unit selection
      */
@@ -417,12 +365,9 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
 
         //Clear color from previously selected convert button
         setSelectedButtonHighlight(false);
-        //clear the button in the calc
-        //	mUnitType.clearUnitSelection();
     }
 
     private void setSelectedButtonHighlight(boolean highlighted) {
-        mViewModel.setUnitSelected(highlighted);
         //Don't color if "More" button was selected
         if (mUnitType.getCurrUnitButtonPos() < mNumConvButtons) {
             int currButtonPos = mUnitType.getCurrUnitButtonPos();

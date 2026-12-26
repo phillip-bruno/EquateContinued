@@ -10,7 +10,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.LayoutInflater;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
@@ -19,7 +18,6 @@ import android.view.inputmethod.InputMethodManager;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -45,7 +43,6 @@ import com.wolfcola.equatecontinued.Calculator;
 import com.wolfcola.equatecontinued.R;
 import com.wolfcola.equatecontinued.databinding.ActivityCalcBinding;
 import com.wolfcola.equatecontinued.databinding.DrawerLayoutBinding;
-import com.wolfcola.equatecontinued.view.IdlingResource.SimpleIdlingResource;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -68,10 +65,6 @@ public class CalcActivity extends AppCompatActivity
     private TabLayoutMediator mUnitTypeTabMediator;
     private DynamicTextView mResultPreview;   //Result preview
     private UnitSearchDialogBuilder mSearchDialogBuilder; // Unit search dialog
-
-    // (Used for test) Idling Resource which will be null in production.
-    @Nullable
-    private SimpleIdlingResource mIdlingResource;
 
     private CalcViewModel mViewModel;
     //main calculator object
@@ -421,8 +414,6 @@ public class CalcActivity extends AppCompatActivity
         }
 
         if (currentVersionNumber > savedVersionNumber) {
-            LayoutInflater inflater = LayoutInflater.from(this);
-            View view = inflater.inflate(R.layout.dialog_whatsnew, null);
             AlertDialog.Builder builder = new MaterialAlertDialogBuilder(this);
 
             builder.setTitle(getString(R.string.whats_new, currentVersionName))
@@ -602,7 +593,6 @@ public class CalcActivity extends AppCompatActivity
 
             mSearchDialogBuilder.buildDialog(this,
                     getString(R.string.find_unit),
-                    mIdlingResource,
                     (parent, view, position, searchId) -> {
                         mSearchDialogBuilder.cancelDialog();
                         UnitSearchItem searchItem = mSearchDialogBuilder.getItem(position);
@@ -701,18 +691,6 @@ public class CalcActivity extends AppCompatActivity
             mDisplay.requestFocus();
         }
 
-    }
-
-    /**
-     * Creates and returns the {@link SimpleIdlingResource} used by Espresso tests.
-     */
-    @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
-    @NonNull
-    public SimpleIdlingResource getIdlingResource() {
-        if (mIdlingResource == null) {
-            mIdlingResource = new SimpleIdlingResource();
-        }
-        return mIdlingResource;
     }
 
     public enum UnitVisibility {VISIBLE, HIDDEN, TOGGLE}

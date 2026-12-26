@@ -22,13 +22,9 @@ import java.util.concurrent.Executor
  * - What's New dialog already seen (unless [firstLaunch])
  * - no network, and currency updates run on [updates] instead of a thread,
  *   so nothing reaches FloatRates/Coinpaprika and results are deterministic
- *
- * @param beforeLaunch runs after the reset and before the activity starts,
- *   e.g. to seed preferences
  */
 class CalcTestRule(
     private val firstLaunch: Boolean = false,
-    private val beforeLaunch: (Context) -> Unit = {},
 ) : ExternalResource() {
 
     lateinit var scenario: ActivityScenario<CalcActivity>
@@ -41,7 +37,6 @@ class CalcTestRule(
     override fun before() {
         resetAppState(context, seedWhatsNewSeen = !firstLaunch)
         UnitUpdater.setExecutorForTest(updates)
-        beforeLaunch(context)
         launch()
     }
 

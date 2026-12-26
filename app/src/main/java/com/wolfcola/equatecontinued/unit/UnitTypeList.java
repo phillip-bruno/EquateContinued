@@ -195,13 +195,7 @@ public class UnitTypeList {
      * ordered Unit Types
      */
     public int getCurrentIndex() {
-        int index = getIndex(getCurrentKey());
-//		// we have some error with the current key, default to 0
-//		if (index == -1) {
-//			setCurrent(0);
-//			index = 0;
-//		}
-        return index;
+        return getIndex(getCurrentKey());
     }
 
     /**

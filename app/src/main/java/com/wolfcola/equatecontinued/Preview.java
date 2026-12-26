@@ -48,10 +48,6 @@ class Preview {
         return mText.isEmpty();
     }
 
-    boolean isNumFormatEngineering() {
-        return mNumFormat == Expression.NumFormat.ENGINEERING;
-    }
-
     /**
      * Used to get text to display by the TextView
      *

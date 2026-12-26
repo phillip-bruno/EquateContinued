@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class UnitHistCurrency extends Unit {
-    private static final String GENERIC_PREFIX = "Historical ";
-    private static final String GENERIC_SUFFIX = " (CPI)";
-
     private final String mNamePrefix;
     private final String mLongNamePrefix;
 
@@ -71,15 +68,6 @@ public class UnitHistCurrency extends Unit {
         for (int i = 0; i < arraySize; i++)
             cs[i] = String.valueOf(mStartYearOffset + arraySize - 1 - i);
         return cs;
-    }
-
-    public String getGenericLongName() {
-        return GENERIC_PREFIX + mLongNamePrefix + GENERIC_SUFFIX;
-    }
-
-    public String getLowercaseGenericLongName() {
-        String temp = GENERIC_PREFIX + mLongNamePrefix;
-        return temp.toLowerCase(Locale.US) + GENERIC_SUFFIX;
     }
 
     public String getPreviousLowercaseLongName() {

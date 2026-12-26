@@ -1,13 +1,10 @@
 package com.wolfcola.equatecontinued;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.res.Resources;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
@@ -18,8 +15,6 @@ public class CalculatorJUnitTest {
 
     // Precision for display and calculations
     public static final int INT_DISPLAY_PRECISION = 15;
-    public static final int INT_CALC_PRECISION = INT_DISPLAY_PRECISION + 2;
-    public String[] allKeyArray = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "+", "-", "*", "/", "b", "E", "="};
     private final MathContext mcDisp = new MathContext(INT_DISPLAY_PRECISION);
     private Calculator bruteCalc;
     private final String[] someKeyArray = {"0", "9", ".", "+", "-", "*", "/", "b", "E", "="};
@@ -58,29 +53,6 @@ public class CalculatorJUnitTest {
 
         Mockito.when(mockResources.getStringArray(resourceId)).thenReturn(unitTypeArray);
         return Calculator.getTestCalculator(mockResources);
-    }
-
-    @Test
-    public void sampleTest() {
-        Calculator calc = getTestCalc();
-        // A simple assertion to confirm our Calculator instance is not null.
-        assertNotNull("Expected non-null Calculator instance.", calc);
-        // Additional test cases here...
-    }
-
-    @Before
-    public void setUp() throws Exception {
-        // Place your setup code here
-    }
-
-    @After
-    public void tearDown() throws Exception {
-        // Place your cleanup code here
-    }
-
-    @Test
-    public void testSomething() {
-        // Your test code here
     }
 
     @Test
@@ -607,24 +579,18 @@ public class CalculatorJUnitTest {
             if (numTimes == 0) {
                 for (int s = 0; s < startSting.length(); s++) {
                     String str = String.valueOf(startSting.charAt(s));
-                    //System.out.print(str);
-                    //System.out.println("Expression= " + bruteCalc.toString());
 
                     bruteCalc.parseKeyPressed(str);
                 }
                 try {
                     bruteCalc.parseKeyPressed("=");
                 } catch (Exception e) {
-                    //System.out.println("Error input: \"");
-                    //System.out.print(startSting);
-                    //System.out.println("=" + "\"");
                     e.printStackTrace();
                     throw new IllegalStateException();
                 }
                 //boolean clearAfterEach = true;
                 //if(clearAfterEach)
                 bruteCalc.parseKeyPressed("c");
-                //System.out.println("=");
                 break;
             } else
                 bruteForceTest(numTimes, startSting + testKeyArray[i]);

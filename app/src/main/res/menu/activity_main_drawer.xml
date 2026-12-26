@@ -23,21 +23,4 @@
             android:icon="@drawable/ic_help_white"
             android:title="@string/about" />
     </group>
-
-    <!--<item android:title="Other Stuff">-->
-    <!--<group android:checkableBehavior="single">-->
-    <!--<item-->
-    <!--android:id="@+id/nav_camera"-->
-    <!--android:title="Import"/>-->
-    <!--<item-->
-    <!--android:id="@+id/nav_gallery"-->
-    <!--android:title="Gallery"/>-->
-    <!--<item-->
-    <!--android:id="@+id/nav_slideshow"-->
-    <!--android:title="Slideshow"/>-->
-    <!--<item-->
-    <!--android:id="@+id/nav_manage"-->
-    <!--android:title="Tools"/>-->
-    <!--</group>-->
-    <!--</item>-->
 </menu>

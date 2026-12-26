@@ -1,25 +1,18 @@
 package com.wolfcola.equatecontinued.ui.behavior
 
 import android.content.ClipboardManager
-import android.content.Context
-import android.content.pm.PackageManager
 import android.view.Gravity
-import androidx.drawerlayout.widget.DrawerLayout
 import androidx.lifecycle.Lifecycle
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.longClick
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.contrib.DrawerMatchers.isClosed
 import androidx.test.espresso.contrib.DrawerMatchers.isOpen
 import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withSubstring
-import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wolfcola.equatecontinued.Calculator
 import com.wolfcola.equatecontinued.R
@@ -38,7 +31,6 @@ import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.unitTypeTabs
 import com.wolfcola.equatecontinued.ui.testutil.idleMain
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.assertExpression
 import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.assertPreview
 import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.assertPreviewGone

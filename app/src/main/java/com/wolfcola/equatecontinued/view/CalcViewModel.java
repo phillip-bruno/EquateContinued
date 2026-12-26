@@ -21,9 +21,6 @@ public class CalcViewModel extends AndroidViewModel {
     // Whether the screen needs a full refresh (result list + display)
     private final MutableLiveData<Boolean> mUpdateScreen = new MutableLiveData<>();
 
-    // Whether a unit is currently selected (drives equals button color)
-    private final MutableLiveData<Boolean> mUnitSelected = new MutableLiveData<>(false);
-
     // Unit to select after the ViewPager shows its unit type (null = none)
     private UnitSelectEvent mUnitToSelectAfterScroll;
 
@@ -38,16 +35,6 @@ public class CalcViewModel extends AndroidViewModel {
 
     public Calculator getCalc() {
         return mCalc;
-    }
-
-    /**
-     * Called when any calculator button is pressed.
-     *
-     * @param keyPressed ASCII representation of the key ("1", "=", "*", etc)
-     * @return the result flags from the Calculator
-     */
-    public Calculator.CalculatorResultFlags onButtonPressed(String keyPressed) {
-        return mCalc.parseKeyPressed(keyPressed);
     }
 
     // --- Unit scroll state ---
@@ -82,14 +69,6 @@ public class CalcViewModel extends AndroidViewModel {
 
     public void requestScreenUpdate(boolean updateResult) {
         mUpdateScreen.setValue(updateResult);
-    }
-
-    public LiveData<Boolean> getUnitSelected() {
-        return mUnitSelected;
-    }
-
-    public void setUnitSelected(boolean selected) {
-        mUnitSelected.setValue(selected);
     }
 
     // --- Event: request to select a unit at a specific position ---

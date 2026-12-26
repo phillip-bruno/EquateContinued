@@ -45,9 +45,8 @@ import java.time.Duration
  */
 object CalcRobot {
 
-    // Espresso is on the classpath, so the app uses long_click_timeout_test
-    // (1000 ms) for its custom hold buttons.
-    const val APP_HOLD_MS = 1000L
+    /** Must be equal to R.integer.long_click_timeout. */
+    const val APP_HOLD_MS = 300L
 
     /** Holds long enough for an AnimatedHoldButton long-click (10 color steps + flash). */
     const val ANIMATED_LONG_HOLD_MS = APP_HOLD_MS + 300
@@ -288,8 +287,6 @@ object CalcRobot {
     // ---- toasts -----------------------------------------------------------
 
     fun lastToast(): String? = ShadowToast.getTextOfLatestToast()?.toString()
-
-    fun toastShown(text: String): Boolean = ShadowToast.showedToast(text)
 
     // ---- timing ------------------------------------------------------------
 

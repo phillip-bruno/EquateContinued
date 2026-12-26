@@ -101,8 +101,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.livedata)
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.constraintlayout)
-    // only the debug SimpleIdlingResource talks to Espresso; release gets a no-op
-    debugImplementation(libs.espresso.idling.resource)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
@@ -111,7 +109,6 @@ dependencies {
     // Robolectric UI tests: behavior (Espresso) and screenshots (Roborazzi)
     testImplementation(libs.robolectric)
     testImplementation(libs.roborazzi)
-    testImplementation(libs.roborazzi.junit.rule)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.espresso.core)

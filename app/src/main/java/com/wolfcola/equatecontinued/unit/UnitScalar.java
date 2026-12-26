@@ -2,8 +2,6 @@ package com.wolfcola.equatecontinued.unit;
 
 
 public class UnitScalar extends Unit {
-//	private static final String JSON_INVERTED = "inverted";
-
     //flag used to distinguish if the Unit needs to be inverted before converting
     //eg: min/miles should be inverted to miles/min before conversion to mph
     private boolean mInverted = false;
@@ -20,20 +18,6 @@ public class UnitScalar extends Unit {
     public UnitScalar() {
         super();
     }
-
-//	/** Load in the extra inverted flag */
-//	public UnitScalar(JSONObject json) throws JSONException {
-//		super(json);
-//		mInverted = json.getBoolean(JSON_INVERTED);
-//	}
-//
-//	/** Save in the extra inverted flag */
-//	@Override
-//	public JSONObject toJSON() throws JSONException {
-//		JSONObject json = super.toJSON();
-//		json.put(JSON_INVERTED, isInverted());
-//		return json;
-//	}
 
     public boolean isInverted() {
         return mInverted;

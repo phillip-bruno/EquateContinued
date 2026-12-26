@@ -56,7 +56,6 @@ public class Calculator {
     private Calculator(Resources mockResources) {
         mResultList = new ArrayList<>();
         mExpression = new Expression(DISPLAY_PRECISION);
-        //mMcOperate = new MathContext(intCalcPrecision);
         mSolver = new Solver(intCalcPrecision);
 
         // try passing a dummy context, make sure we don't actually use Unit Type
@@ -252,23 +251,7 @@ public class Calculator {
                 }
 
                 return resultFlags;
-//			//check for long hold equals key
-//			case "g":
-//				//toggle between SI notation and not:
-//				//if (mPreview.isNumFormatEngineering())
-//				//	mPreview.set(new Expression(mExpression), Expression.NumFormat.NORMAL);
-//				//else
-//				mPreview.set(new Expression(mExpression), Expression.NumFormat.ENGINEERING);
-//				if (mExpression.isOnlyValidNumber()){
-//					if (mExpression.isSciNotation())
-//						//mPreview.set(mExpression, Expression.NumFormat.PLAIN);
-//						mExpression.roundAndCleanExpression(Expression.NumFormat.PLAIN);
-//					else
-//						//mPreview.set(mExpression, Expression.NumFormat.SCI_NOTE);
-//						mExpression.roundAndCleanExpression(Expression.NumFormat.SCI_NOTE);
-//					setSolved(false);
-//				}
-//				return resultFlags;
+
             //check for backspace key
             case "b":
                 backspace();
@@ -532,10 +515,6 @@ public class Calculator {
         return mExpression.getSelectionStart();
     }
 
-    public Expression.NumFormat getNumberFormat() {
-        return mExpression.getNumFormat();
-    }
-
     public boolean isPreviewEmpty() {
         return mPreview.isEmpty();
     }
@@ -565,13 +544,11 @@ public class Calculator {
      * Used to store some booleans used by CalculatorActivity after the
      * Calculator class handled the key-press
      */
-    public class CalculatorResultFlags {
+    public static class CalculatorResultFlags {
         //has a solve been performed (used to determine if result list update is necessary)
         public boolean performedSolve = false;
         //has a unit been selected and then equals been pressed (give user feedback
         //that the user needs to select another unit
         public boolean createDiffUnitDialog = false;
-        //used to determine if the instant result should be displayed
-        public boolean displayInstantResult = false;
     }
 }

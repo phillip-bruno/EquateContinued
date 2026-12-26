@@ -10,13 +10,12 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.Date;
 import java.util.GregorianCalendar;
 
 /**
- * Abstract class, note that child class must implement a function to do raw
- * number conversion
+ * Holds the units of one type (for example Length), their display order, and
+ * the unit that is selected
  */
 public class UnitType {
     private static final String JSON_NAME = "name";
@@ -137,34 +136,6 @@ public class UnitType {
      */
     public void swapUnits(int pos1, int pos2) {
         Collections.swap(mUnitDisplayOrder, pos1, pos2);
-    }
-
-    /**
-     * Rotates the units in the display order such that the unit at toIndex - 1
-     * now has position fromIndex, the unit at fromIndex has position fromIndex +
-     * 1, etc.
-     *
-     * @param fromIndex is inclusive
-     * @param toIndex   is exclusive
-     */
-    public void rotateUnitSublist(int fromIndex, int toIndex) {
-        Collections.rotate(mUnitDisplayOrder.subList(fromIndex, toIndex), 1);
-    }
-
-    /**
-     * Sorts a sublist of units in display order by name
-     *
-     * @param fromIndex is inclusive
-     * @param toIndex   is exclusive
-     */
-    public void sortUnitSublist(int fromIndex, int toIndex) {
-        Collections.sort(mUnitDisplayOrder.subList(fromIndex, toIndex),
-                new Comparator<Integer>() {
-                    public int compare(Integer s1, Integer s2) {
-                        return mUnitArray.get(s1).getLongName()
-                                .compareTo(mUnitArray.get(s2).getLongName());
-                    }
-                });
     }
 
     /**
@@ -298,10 +269,6 @@ public class UnitType {
         return getUnit(pos).toString();
     }
 
-    public String getLowercaseGenericLongName(int pos) {
-        return getUnit(pos).getLowercaseGenericLongName();
-    }
-
     /**
      * Method builds charSequence array of long names of undisplayed units
      *
@@ -309,8 +276,6 @@ public class UnitType {
      * @return Number of units being displayed, used to find undisplayed units
      */
     public CharSequence[] getUndisplayedUnitNames(int numDispUnits) {
-        //ArrayList<Unit> subList = mUnitArray.subList(numDispUnits, size());
-        //return subList.toArray(new CharSequence[subLists.size()]);
         int arraySize = size() - numDispUnits;
         CharSequence[] cs = new CharSequence[arraySize];
         for (int i = 0; i < arraySize; i++) {
