@@ -32,7 +32,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     private static final int SEARCH_DIALOG_MIN_SIZE = 30;
     //used for the extra
     //TODO use getPackageName() instead
-    private static final String EXTRA_UNIT_TYPE_POS = "com.wolfcola.equatecontinued.unit_type_pos";
+    private static final String EXTRA_UNIT_TYPE_KEY = "com.wolfcola.equatecontinued.unit_type_key";
     private static final int NUM_MORE_FAVORITES = 3;
     private static final int NUM_UNITS_REQUIRED_FOR_FAVORITES = 25;
     private CalcViewModel mViewModel;
@@ -43,9 +43,14 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     private Button mMoreButton;
     private int mNumConvButtons;
 
-    public static ConvKeysFragment newInstance(int unitTypePos) {
+    /**
+     * @param unitTypeKey key of the unit type to show. This is not the position,
+     *                    because the position changes when the user hides unit types
+     *                    and the fragment manager can restore an old fragment.
+     */
+    public static ConvKeysFragment newInstance(String unitTypeKey) {
         Bundle args = new Bundle();
-        args.putInt(EXTRA_UNIT_TYPE_POS, unitTypePos);
+        args.putString(EXTRA_UNIT_TYPE_KEY, unitTypeKey);
 
         ConvKeysFragment fragment = new ConvKeysFragment();
         fragment.setArguments(args);
@@ -57,9 +62,9 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
         super.onCreate(savedInstanceState);
         mViewModel = new ViewModelProvider(requireActivity()).get(CalcViewModel.class);
 
-        int pos = getArguments().getInt(EXTRA_UNIT_TYPE_POS);
+        String key = getArguments().getString(EXTRA_UNIT_TYPE_KEY);
 
-        mUnitType = Calculator.getCalculator(getActivity()).getUnitType(pos);
+        mUnitType = Calculator.getCalculator(getActivity()).getUnitType(key);
         mUnitType.setDynamicUnitCallback(this);
     }
 
@@ -67,6 +72,22 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     public void onResume() {
         super.onResume();
         colorSelectedButton();
+        //if the pager didn't select this page yet, it would clear the unit later
+        if (mViewModel.isPageWaitingForUnit())
+            selectPendingUnit();
+    }
+
+    /**
+     * Selects the unit that waits for this page, if there is one
+     */
+    public void selectPendingUnit() {
+        CalcViewModel.UnitSelectEvent pending = mViewModel.getUnitToSelectAfterScroll();
+        if (pending == null || !pending.unitTypeKey()
+                .equals(getArguments().getString(EXTRA_UNIT_TYPE_KEY)))
+            return;
+
+        mViewModel.clearUnitToSelectAfterScroll();
+        selectUnitAtUnitArrayPos(pending.unitPos());
     }
 
     @Override

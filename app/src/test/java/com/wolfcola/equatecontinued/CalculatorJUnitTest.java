@@ -33,7 +33,7 @@ public class CalculatorJUnitTest {
      *
      * @return a test Calculator instance
      */
-    static Calculator getTestCalc() {
+    public static Calculator getTestCalc() {
         Resources mockResources = Mockito.mock(Resources.class);
 
         // Assuming R.array.unit_type_array_combined exists and is defined in your resources.

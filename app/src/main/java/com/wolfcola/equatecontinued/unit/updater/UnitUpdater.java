@@ -54,10 +54,14 @@ public class UnitUpdater {
 
     /**
      * Perform an update of units inside a UnitType if the timeout period has
-     * been reached or if the refresh is forced.
+     * been reached or if the refresh is forced. Does nothing if an update of
+     * the UnitType is in progress.
      */
     public void update(UnitType ut, boolean forced) {
         if (!ut.containsDynamicUnits()) return;
+
+        //an update in progress already gets the newest rates
+        if (ut.isUpdating()) return;
 
         //only do update if timeout period has passed
         if (isTimeoutReached(ut) || forced) {
@@ -66,8 +70,17 @@ public class UnitUpdater {
             // perform the unit update using a separate thread so UI thread
             // doesn't get bogged down
             sExecutor.execute(() -> {
-                ErrorCause error = isNetworkAvailable() ? updateRates(ut) : ErrorCause.NO_INTERNET;
-                MAIN_HANDLER.post(() -> onUpdateFinished(ut, forced, error));
+                ErrorCause error;
+                try {
+                    error = isNetworkAvailable() ? updateRates(ut) : ErrorCause.NO_INTERNET;
+                } catch (RuntimeException e) {
+                    //an update must always end, because the updating flag
+                    //prevents all later updates
+                    Log.e(TAG, "Failed to update currency rates", e);
+                    error = ErrorCause.UNKNOWN;
+                }
+                ErrorCause result = error;
+                MAIN_HANDLER.post(() -> onUpdateFinished(ut, forced, result));
             });
         } else {
             ViewUtils.toast(mContext.getText(R.string.words_units_up_to_date)
@@ -191,5 +204,5 @@ public class UnitUpdater {
         return null;
     }
 
-    private enum ErrorCause {NO_INTERNET, TIMEOUT, PARSING_ERROR}
+    private enum ErrorCause {NO_INTERNET, TIMEOUT, PARSING_ERROR, UNKNOWN}
 }

@@ -178,6 +178,14 @@ public class UnitTypeList {
         return mOrderedUnitKeys.size();
     }
 
+    /**
+     * Get the key of the Unit Type at the given index of the currently visible
+     * Unit Types
+     */
+    public String getKey(int index) {
+        return mOrderedUnitKeys.get(index);
+    }
+
     public int getIndex(String key) {
         return mOrderedUnitKeys.indexOf(key);
     }

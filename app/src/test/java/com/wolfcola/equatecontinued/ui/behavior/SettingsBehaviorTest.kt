@@ -114,4 +114,21 @@ class SettingsBehaviorTest {
         assertEquals(allKeys(), savedKeys())
         assertTrue("Weight" in unitTypeTabs())
     }
+
+    @Test
+    fun unitTypeDialog_survivesTwoRotations() {
+        withSettings { settings ->
+            openUnitTypeDialog()
+            repeat(2) {
+                settings.recreate()
+                idleMain()
+            }
+
+            assertEquals(allKeys().size, checkedItems().size)
+            clickDialogText("Weight")
+            clickDialogText("OK")
+        }
+
+        assertEquals(allKeys() - "key_weight", savedKeys())
+    }
 }

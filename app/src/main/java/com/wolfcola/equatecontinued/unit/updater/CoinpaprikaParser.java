@@ -66,12 +66,23 @@ public class CoinpaprikaParser extends CurrencyURLParser {
 
     private HashMap<String, Entry> extractEntries(JSONArray jArray) throws JSONException {
         HashMap<String, Entry> result = new HashMap<>();
+        HashMap<String, Integer> bestRanks = new HashMap<>();
 
         for (int i = 0; i < jArray.length(); i++) {
             Object obj = jArray.get(i);
 
             if (obj instanceof JSONObject jObj) {
                 String symbol = jObj.getString("symbol");
+
+                //different coins can have the same symbol, keep the best ranked one
+                //(a rank of 0 means that the coin has no rank)
+                int rank = jObj.optInt("rank", 0);
+                if (rank <= 0)
+                    rank = Integer.MAX_VALUE;
+                Integer bestRank = bestRanks.get(symbol);
+                if (bestRank != null && bestRank <= rank)
+                    continue;
+
                 String last_updated = jObj.getString("last_updated");
 
                 JSONObject jObjUSD = jObj.getJSONObject("quotes").getJSONObject("USD");
@@ -90,6 +101,7 @@ public class CoinpaprikaParser extends CurrencyURLParser {
 
                 Entry entry = new Entry(price, symbol, date);
                 result.put(symbol, entry);
+                bestRanks.put(symbol, rank);
             }
         }
         return result;

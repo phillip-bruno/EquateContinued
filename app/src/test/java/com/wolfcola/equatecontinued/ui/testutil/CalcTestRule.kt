@@ -127,11 +127,16 @@ fun idleMain() = shadowOf(Looper.getMainLooper()).idle()
  */
 class ControlledExecutor : Executor {
     var hold = false
+
+    /** Number of updates that the app started, also those that are done. */
+    var countStarted = 0
+
     private val pending = ArrayDeque<Runnable>()
 
     val pendingCount: Int get() = pending.size
 
     override fun execute(command: Runnable) {
+        countStarted++
         if (hold) pending.addLast(command) else command.run()
     }
 

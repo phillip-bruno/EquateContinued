@@ -192,7 +192,7 @@ class UnitInitializer {
         unitsOfFuel.addUnit(new UnitScalar());
         unitsOfFuel.addUnit(new UnitScalar());
         unitsOfFuel.addUnit(new UnitScalar("L/100km", "Liter per 100 Kilometers", .01, true));
-        unitsOfFuel.addUnit(new UnitScalar("km/L", "Meters per liter", 1));
+        unitsOfFuel.addUnit(new UnitScalar("km/L", "Kilometers per liter", 1));
         unitsOfFuel.addUnit(new UnitScalar("mi/L", "Miles per liter", 1 / 1.609344)); //exact
         unitTypeArray.add(unitsOfFuel);
 
@@ -217,7 +217,7 @@ class UnitInitializer {
         unitsOfEnergy.addUnit(new UnitScalar("kCal", "Kilocalories", 0.239005736 / 1E3)); //approx, but exact comp to cal
         unitsOfEnergy.addUnit(new UnitScalar("BTU", "British thermal units", 0.00094781712)); //approx
         unitsOfEnergy.addUnit(new UnitScalar("ft-lb", "Foot-pounds", 0.737562149277265)); //exact - assumes g=9.80665m^2/s
-        unitsOfEnergy.addUnit(new UnitScalar("in-lb", "Inch-pounds", 12 / 0.737562149277265)); //exact from ft-lb
+        unitsOfEnergy.addUnit(new UnitScalar("in-lb", "Inch-pounds", 12 * 0.737562149277265)); //exact from ft-lb
 
         unitsOfEnergy.addUnit(new UnitScalar("kJ", "Kilojoules", 0.001));
         unitsOfEnergy.addUnit(new UnitScalar("J", "Joules", 1));
@@ -256,7 +256,7 @@ class UnitInitializer {
         unitsOfTorque.addUnit(new UnitScalar("lbf ft", "Pound-Force Feet", 1 / 1.3558179483314004));  //exact
         unitsOfTorque.addUnit(new UnitScalar("ozf in", "Ounce-Force Inches", 192 / 1.3558179483314004));  //exact
         unitsOfTorque.addUnit(new UnitScalar("ozf ft", "Ounce-Force Feet", 16 / 1.3558179483314004));  //exact
-        unitsOfTorque.addUnit(new UnitScalar("dyn cm", "Dyne centimeters", 1));
+        unitsOfTorque.addUnit(new UnitScalar("dyn cm", "Dyne centimeters", 1E7));
         unitTypeArray.add(unitsOfTorque);
 
         UnitType unitsOfPressure = new UnitType(tabNames.get(nameInd++));

@@ -1,6 +1,9 @@
 package com.wolfcola.equatecontinued.ui.behavior
 
+import android.os.Bundle
 import android.view.View
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.assertion.ViewAssertions.matches
@@ -10,6 +13,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import com.wolfcola.equatecontinued.Calculator
 import com.wolfcola.equatecontinued.R
 import com.wolfcola.equatecontinued.ResourceArrayParser
@@ -31,14 +35,20 @@ import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.typeInSearch
 import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.unitTypeTabs
 import com.wolfcola.equatecontinued.ui.testutil.CalcTestRule
 import com.wolfcola.equatecontinued.ui.testutil.idleMain
+import com.wolfcola.equatecontinued.view.CalcActivity
+import com.wolfcola.equatecontinued.view.CalcViewModel
+import com.wolfcola.equatecontinued.view.ConvKeysFragment
 import org.hamcrest.Matchers.allOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.GraphicsMode
 
 // NATIVE: views really draw, so draw-driven animations (drawer slide) run
@@ -107,7 +117,7 @@ class UnitConversionBehaviorTest {
     }
 
     @Test
-    fun tappingUnitHistory_reenablesHiddenUnitType() {
+    fun tappingUnitHistory_reenablesHiddenUnitTypeAndSelectsUnit() {
         // convert ft -> in so history holds a Length result
         clickButtons("1")
         clickUnit("ft")
@@ -124,24 +134,7 @@ class UnitConversionBehaviorTest {
         clickHistoryAnswer(0)
         settle()
         assertTrue("Length" in unitTypeTabs())
-        assertExpression("12")
-    }
-
-    @Ignore("likely bug (seen under Robolectric, not yet on a device): re-enabling the unit type " +
-        "rebuilds the pager adapter, so onPageSelected can't find the new fragment and the unit isn't selected")
-    @Test
-    fun knownBug_tappingUnitHistory_selectsUnitAfterReenabling() {
-        clickButtons("1")
-        clickUnit("ft")
-        clickUnit("in")
-        CalcTestRule.seedDisplayedUnitTypes(calc.context,
-            ResourceArrayParser.getUnitTypeKeyArrayList(calc.context.resources).toSet() - "key_len")
-        calc.scenario.recreate()
-        idleMain()
-        clickButtons("C")
-        clickHistoryAnswer(0)
-        settle()
-        assertExpression("12 in")
+        assertExpression("Convert 12 in to:")
     }
 
     @Test
@@ -152,6 +145,105 @@ class UnitConversionBehaviorTest {
         calc.onActivity { a ->
             assertEquals(View.GONE, a.findViewById<View>(R.id.unit_container).visibility)
         }
+    }
+
+    // ---- rotation -----------------------------------------------------------
+
+    @Test
+    fun rotationAfterUnitHistoryTap_doesNotSelectUnitAgain() {
+        clickButtons("1")
+        clickUnit("ft")
+        clickUnit("in")
+        clickButtons("C")
+        clickHistoryAnswer(0)
+        assertExpression("Convert 12 in to:")
+        clickButtons("CC")
+
+        calc.scenario.recreate()
+        idleMain()
+
+        assertFalse(Calculator.getCalculator(calc.context).isUnitSelected)
+        clickButtons("7")
+        assertExpression("7")
+    }
+
+    @Test
+    fun rotationAfterAllUnitTypesHidden_doesNotCrash() {
+        showOnlyUnitTypes(emptySet())
+
+        calc.scenario.recreate()
+        idleMain()
+        calc.onActivity { a ->
+            assertEquals(View.GONE, a.findViewById<View>(R.id.unit_container).visibility)
+        }
+
+        // the unit types work again after the user shows them
+        showOnlyUnitTypes(allKeys())
+        selectUnitType("Length")
+        clickButtons("1")
+        clickUnit("ft")
+        clickUnit("in")
+        assertExpression("12 in")
+    }
+
+    @Test
+    fun rotationsInSettingsWithAllTypesHidden_doNotLeaveBlankPages() {
+        calc.scenario.close()
+        var activity = Robolectric.buildActivity(CalcActivity::class.java).setup()
+
+        activity = rotateInSettings(activity, emptySet())
+        activity = rotateInSettings(activity, emptySet())
+        activity = rotateInSettings(activity, allKeys())
+
+        selectUnitType("Length")
+        assertUnitVisible("ft")
+        clickButtons("1")
+        clickUnit("ft")
+        clickUnit("in")
+        assertExpression("12 in")
+        activity.close()
+    }
+
+    @Test
+    fun rotationInSettingsWithChangedTypes_showsUnitsOfEachTab() {
+        calc.scenario.close()
+        var activity = Robolectric.buildActivity(CalcActivity::class.java).setup()
+
+        // Speed gets the position that Length had
+        activity = rotateInSettings(activity,
+            setOf("key_weight", "key_area", "key_vol", "key_speed", "key_time"))
+
+        selectUnitType("Speed")
+        assertUnitVisible("mph")
+        activity.close()
+    }
+
+    private fun allKeys() =
+        ResourceArrayParser.getUnitTypeKeyArrayList(calc.context.resources).toSet()
+
+    /**
+     * Stops the calculator, changes the visible unit types and creates the
+     * activity again from the state that it saved at the stop. (ActivityScenario
+     * resumes the activity before it recreates it, which hides these bugs.)
+     */
+    private fun rotateInSettings(
+        old: ActivityController<CalcActivity>, visible: Set<String>,
+    ): ActivityController<CalcActivity> {
+        val state = Bundle()
+        old.pause().stop().saveInstanceState(state)
+        CalcTestRule.seedDisplayedUnitTypes(calc.context, visible)
+        old.destroy()
+        val new = Robolectric.buildActivity(CalcActivity::class.java).setup(state)
+        idleMain()
+        return new
+    }
+
+    /** Leaves the calculator, changes the visible unit types, and comes back. */
+    private fun showOnlyUnitTypes(visible: Set<String>) {
+        calc.scenario.moveToState(Lifecycle.State.CREATED)
+        CalcTestRule.seedDisplayedUnitTypes(calc.context, visible)
+        calc.scenario.moveToState(Lifecycle.State.RESUMED)
+        idleMain()
     }
 
     // ---- unit search (ported testUnitSearch, offline-safe parts) ------------
@@ -215,6 +307,112 @@ class UnitConversionBehaviorTest {
     }
 
     @Test
+    fun drawerFindUnit_selectsUnitAfterReturnToApp() {
+        repeat(2) { leaveAndReturn() }
+        selectUnitType("Volume")
+        openDrawerItem("Find Unit")
+        typeInSearch("mil")
+        clickSearchResult("Thousandths of an inch")
+
+        assertExpression("Convert 1 mil to:")
+        assertUnitVisibleWithArrow("in")
+    }
+
+    @Test
+    fun drawerFindUnit_selectsUnitOnPageNotOpenedBefore() {
+        openDrawerItem("Find Unit")
+        typeInSearch("mil")
+        clickSearchResult("Thousandths of an inch")
+        clickUnit("in")
+        openDrawerItem("Find Unit")
+        typeInSearch("pt")
+        clickSearchResult("Pints (US)")
+        assertExpression("Convert 0.001 pt to:")
+    }
+
+    @Test
+    fun drawerFindUnit_selectsUnitWhenAllTypesWereHidden() {
+        showOnlyUnitTypes(emptySet())
+        openDrawerItem("Find Unit")
+        typeInSearch("mil")
+        clickSearchResult("Thousandths of an inch")
+
+        assertEquals(listOf("Length"), unitTypeTabs())
+        assertExpression("Convert 1 mil to:")
+    }
+
+    // ---- unit selection during the page scroll ------------------------------
+
+    @Test
+    fun secondSelectionBeforePageExists_selectsLastUnit() {
+        // one block, because onActivity lets the scroll finish before it starts
+        calc.onActivity {
+            it.selectPowerUnit("W")
+            it.selectPowerUnit("kW")
+        }
+        settle()
+
+        assertExpression("Convert 1 kW to:")
+        assertNoPendingUnit()
+    }
+
+    @Test
+    fun secondSelectionDuringScroll_selectsLastUnitAndDoesNotConvert() {
+        selectUnitType("Power")
+        calc.onActivity { a ->
+            // the state during a scroll: the page exists and waits for W, but it
+            // opens only when the scroll ends (Robolectric can't stop there)
+            val viewModel = ViewModelProvider(a)[CalcViewModel::class.java]
+            viewModel.setUnitToSelectAfterScroll(powerUnitPos("W"), "key_power")
+            viewModel.setPageWaitingForUnit(true)
+
+            a.selectPowerUnit("kW")
+            assertFalse(Calculator.getCalculator(calc.context).isUnitSelected)
+
+            // the scroll ends
+            val page = a.supportFragmentManager.findFragmentByTag("f" + "key_power".hashCode())
+            (page as ConvKeysFragment).onResume()
+        }
+        settle()
+
+        assertExpression("Convert 1 kW to:")
+        assertNoPendingUnit()
+    }
+
+    @Test
+    fun leavingDuringScroll_doesNotSelectUnitLater() {
+        // one block, because moveToState lets the scroll finish before it starts
+        calc.onActivity { a ->
+            a.selectPowerUnit("W")
+            InstrumentationRegistry.getInstrumentation().callActivityOnPause(a)
+            InstrumentationRegistry.getInstrumentation().callActivityOnResume(a)
+        }
+        settle()
+
+        assertNoPendingUnit()
+        assertFalse(Calculator.getCalculator(calc.context).isUnitSelected)
+    }
+
+    private fun powerUnitPos(name: String): Int {
+        val power = Calculator.getCalculator(calc.context).getUnitType("key_power")
+        return power.findUnitPosInUnitArray(power.getUnit(name))
+    }
+
+    private fun CalcActivity.selectPowerUnit(name: String) =
+        selectUnitAtUnitArrayPos(powerUnitPos(name), "key_power")
+
+    private fun assertNoPendingUnit() = calc.onActivity { a ->
+        assertNull(ViewModelProvider(a)[CalcViewModel::class.java].unitToSelectAfterScroll)
+    }
+
+    /** Goes to the background and comes back to the calculator. */
+    private fun leaveAndReturn() {
+        calc.scenario.moveToState(Lifecycle.State.CREATED)
+        calc.scenario.moveToState(Lifecycle.State.RESUMED)
+        idleMain()
+    }
+
+    @Test
     fun moreButtonList_onMidSizeUnitType_selectsHiddenUnit() {
         // Weight has 15 units: more than the 10 buttons, fewer than the 30
         // that switch to the search dialog, so More… shows a plain list
@@ -268,6 +466,69 @@ class UnitConversionBehaviorTest {
         assertFalse(currency.isUpdating)
     }
 
+    @Test
+    fun switchToCurrency_startsOneUpdate() {
+        repeat(2) { leaveAndReturn() }
+        calc.updates.countStarted = 0
+
+        selectUnitType("Currency")
+
+        assertEquals(1, calc.updates.countStarted)
+    }
+
+    @Test
+    fun returnToAppOnCurrency_startsOneUpdate() {
+        selectUnitType("Currency")
+        // each update fails offline, so each return tries one time again
+        repeat(3) {
+            calc.updates.countStarted = 0
+            leaveAndReturn()
+            assertEquals(1, calc.updates.countStarted)
+        }
+    }
+
+    @Test
+    fun returnToAppWithCurrencyHidden_startsNoUpdateUntilItIsShown() {
+        selectUnitType("Currency")
+        calc.updates.countStarted = 0
+        showOnlyUnitTypes(emptySet())
+        leaveAndReturn()
+        assertEquals(0, calc.updates.countStarted)
+
+        openDrawerItem("Find Unit")
+        typeInSearch("sato")
+        clickSearchResult("Satoshi")
+        assertExpression("Convert 1 SAT to:")
+        assertEquals(1, calc.updates.countStarted)
+    }
+
+    @Test
+    fun launchOnCurrency_startsOneUpdate() {
+        selectUnitType("Currency")
+        calc.closeAndForgetCalculator()
+        calc.updates.countStarted = 0
+
+        calc.launch()
+
+        assertEquals("Currency", Calculator.getCalculator(calc.context).currUnitType.unitTypeName)
+        assertEquals(1, calc.updates.countStarted)
+    }
+
+    @Test
+    fun currencyRefresh_whilePending_doesNotStartAnotherUpdate() {
+        calc.updates.hold = true
+        selectUnitType("Currency")
+        longClickButton(R.id.nine_button)
+        leaveAndReturn()
+        assertEquals(1, calc.updates.pendingCount)
+
+        // a later request works again
+        calc.updates.release()
+        calc.updates.countStarted = 0
+        longClickButton(R.id.nine_button)
+        assertEquals(1, calc.updates.countStarted)
+    }
+
     // ---- known bugs carried over from the old suite's TODOs -----------------
 
     @Ignore("known bug: selecting a unit after a solve on another tab doesn't show the convert prompt")
@@ -284,18 +545,5 @@ class UnitConversionBehaviorTest {
         assertExpression("20")
         clickUnit("MW")
         assertExpression("Convert 20 MW to:")
-    }
-
-    @Ignore("known bug: picking Pints from Find Unit while a conversion is pending")
-    @Test
-    fun knownBug_findUnitWhileConverting() {
-        openDrawerItem("Find Unit")
-        typeInSearch("mil")
-        clickSearchResult("Thousandths of an inch")
-        clickUnit("in")
-        openDrawerItem("Find Unit")
-        typeInSearch("pt")
-        clickSearchResult("Pints (US)")
-        assertExpression("Convert 0.0001 pt to:")
     }
 }

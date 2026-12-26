@@ -76,8 +76,12 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        getSupportFragmentManager().beginTransaction()
-                .replace(android.R.id.content, new PrefsFragment()).commit();
+        //after a rotation the fragment manager restores the fragment, and an open
+        //dialog keeps a reference to it, so don't replace it
+        if (savedInstanceState == null) {
+            getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, new PrefsFragment()).commit();
+        }
         setupActionBar();
     }
 

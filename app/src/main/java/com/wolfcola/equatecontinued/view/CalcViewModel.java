@@ -24,8 +24,12 @@ public class CalcViewModel extends AndroidViewModel {
     // Whether a unit is currently selected (drives equals button color)
     private final MutableLiveData<Boolean> mUnitSelected = new MutableLiveData<>(false);
 
-    // Position of unit to select after a ViewPager scroll completes (-1 = none)
-    private int mUnitPosToSelectAfterScroll = -1;
+    // Unit to select after the ViewPager shows its unit type (null = none)
+    private UnitSelectEvent mUnitToSelectAfterScroll;
+
+    // True if the pager selected the page of that unit before the page existed.
+    // The page must then select the unit when it opens.
+    private boolean mIsPageWaitingForUnit;
 
     public CalcViewModel(@NonNull Application application) {
         super(application);
@@ -46,18 +50,28 @@ public class CalcViewModel extends AndroidViewModel {
         return mCalc.parseKeyPressed(keyPressed);
     }
 
-    // --- Unit scroll state (replaces CalcActivity.unitPosToSelectAfterScroll) ---
+    // --- Unit scroll state ---
 
-    public int getUnitPosToSelectAfterScroll() {
-        return mUnitPosToSelectAfterScroll;
+    public UnitSelectEvent getUnitToSelectAfterScroll() {
+        return mUnitToSelectAfterScroll;
     }
 
-    public void setUnitPosToSelectAfterScroll(int pos) {
-        mUnitPosToSelectAfterScroll = pos;
+    public void setUnitToSelectAfterScroll(int unitPos, String unitTypeKey) {
+        mUnitToSelectAfterScroll = new UnitSelectEvent(unitPos, unitTypeKey);
+        mIsPageWaitingForUnit = false;
     }
 
-    public void clearUnitPosToSelectAfterScroll() {
-        mUnitPosToSelectAfterScroll = -1;
+    public void clearUnitToSelectAfterScroll() {
+        mUnitToSelectAfterScroll = null;
+        mIsPageWaitingForUnit = false;
+    }
+
+    public boolean isPageWaitingForUnit() {
+        return mIsPageWaitingForUnit;
+    }
+
+    public void setPageWaitingForUnit(boolean waiting) {
+        mIsPageWaitingForUnit = waiting;
     }
 
     // --- Observable state ---
@@ -88,6 +102,14 @@ public class CalcViewModel extends AndroidViewModel {
 
     public void selectUnitAtUnitArrayPos(int unitPos, String unitTypeKey) {
         mSelectUnitEvent.setValue(new UnitSelectEvent(unitPos, unitTypeKey));
+    }
+
+    /**
+     * Clears the event after it is handled. LiveData sends its last value to
+     * each new observer, so a rotation would select the unit again.
+     */
+    public void clearSelectUnitEvent() {
+        mSelectUnitEvent.setValue(null);
     }
 
     public record UnitSelectEvent(int unitPos, String unitTypeKey) {

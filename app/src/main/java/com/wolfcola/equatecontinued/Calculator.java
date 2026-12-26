@@ -376,7 +376,7 @@ public class Calculator {
         if (isUnitSelected()) {
             //load units into result list (this will also set contains unit flag
             Unit toUnit = getCurrUnitType().getCurrUnit();
-            int toUnitPos = getCurrUnitType().getCurrUnitButtonPos();
+            int toUnitPos = getCurrUnitType().findUnitPosInUnitArray(toUnit);
             mResultList.get(mResultList.size() - 1).setResultUnit(toUnit, toUnitPos,
                     toUnit, toUnitPos, mUnitTypeList.getCurrentKey());
         }
@@ -462,8 +462,15 @@ public class Calculator {
         return mUnitTypeList.getCurrent().isUnitSelected();
     }
 
-    public UnitType getUnitType(int pos) {
-        return mUnitTypeList.get(pos);
+    public UnitType getUnitType(String key) {
+        return mUnitTypeList.get(key);
+    }
+
+    /**
+     * Gets the key of the visible Unit Type at the given index
+     */
+    public String getUnitTypeKey(int index) {
+        return mUnitTypeList.getKey(index);
     }
 
     public UnitType getCurrUnitType() {

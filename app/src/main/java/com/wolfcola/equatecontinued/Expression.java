@@ -117,22 +117,22 @@ public class Expression {
 
     /**
      * Adds parenthesis around power operations
+     *
+     * @return the grouped string, or the string as it is at the first power
+     * operand with an unmatched parenthesis (the solver gives a syntax error)
      */
     public static String groupPowerOperands(String str) {
         //search to find "^" (start at 1 so no NPE later; "^3" invalid anyway)
         for (int i = 1; i < str.length(); i++) {
             if (str.charAt(i) == '^') {
-                int openPareIndex = 0;
-                int closePareIndex = 0;
+                int openPareIndex;
+                int closePareIndex;
                 //first find where to add (
                 //first case is (###)^
                 if (str.charAt(i - 1) == ')') {
-                    for (int k = i - 2; k > 0; k--) {
-                        if (numOpenPara(str.substring(k, i)) == 0) {
-                            openPareIndex = k;
-                            break;
-                        }
-                    }
+                    openPareIndex = findMatchingOpenPara(str, i - 1);
+                    if (openPareIndex == -1)
+                        return str;
                 }
                 //second case is just #^
                 else {
@@ -145,12 +145,10 @@ public class Expression {
                 //next find where to add )
                 //first case is ^(###)
                 if (str.charAt(i + 1) == '(') {
-                    for (int k = i + 2; k <= str.length(); k++) {
-                        if (numOpenPara(str.substring(i, k)) == 0) {
-                            closePareIndex = k;
-                            break;
-                        }
-                    }
+                    int matchingPara = findMatchingClosePara(str, i + 1);
+                    if (matchingPara == -1)
+                        return str;
+                    closePareIndex = matchingPara + 1;
                 }
                 //second case is just #^
                 else {
@@ -576,7 +574,8 @@ public class Expression {
      */
     public void closeOpenPar() {
         //if more open parentheses then close, add corresponding close para's
-        int numCloseParaToAdd = numOpenPara();
+        //count the full expression, because the cursor can be anywhere
+        int numCloseParaToAdd = numOpenPara(getExpression());
         for (int i = 0; i < numCloseParaToAdd; i++) {
             setExpression(getExpression() + ")");
         }

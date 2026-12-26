@@ -176,6 +176,13 @@ public class Solver {
                 return str;
             }
 
+            //a zero with a very small exponent (0E-2147483640) can't be added
+            boolean addOrSubtract = operator.equals("+") || operator.equals("-");
+            if (addOrSubtract && operand1.signum() == 0)
+                operand1 = BigDecimal.ZERO;
+            if (addOrSubtract && operand2.signum() == 0)
+                operand2 = BigDecimal.ZERO;
+
             //perform actual operation on found operator and operands
             if (operator.equals("+")) {
                 //crude fix for 1E999999+1, which hangs the app. Could be handled better with real infinity...
@@ -186,9 +193,16 @@ public class Solver {
                 if (operand1.scale() < MIN_ADD_SCALE || operand2.scale() < MIN_ADD_SCALE)
                     return strInfinityError;
                 result = operand1.subtract(operand2, mMcOperate);
-            } else if (operator.equals("*"))
-                result = operand1.multiply(operand2, mMcOperate);
-            else if (operator.equals("^")) {
+            } else if (operator.equals("*")) {
+                try {
+                    result = operand1.multiply(operand2, mMcOperate);
+                } catch (ArithmeticException ex) {
+                    //the exponent of the result doesn't fit in an int
+                    if ((long) operand1.scale() + operand2.scale() < 0)
+                        return strInfinityError;
+                    result = BigDecimal.ZERO;
+                }
+            } else if (operator.equals("^")) {
                 // TODO: Math.pow() converts to double, losing precision for large exponents (e.g. 2^53+).
                 // A proper fix would use an arbitrary-precision BigDecimal power implementation.
                 double dResult = Math.pow(operand1.doubleValue(), operand2.doubleValue());
@@ -204,15 +218,21 @@ public class Solver {
                     return str;
                 }
             } else if (operator.equals("/")) {
-                //catch divide by zero errors
+                if (operand2.signum() == 0)
+                    return strDivideZeroError;
                 try {
                     result = operand1.divide(operand2, mMcOperate);
                 } catch (ArithmeticException ex) {
-                    str = strDivideZeroError;
-                    return str;
+                    //the exponent of the result doesn't fit in an int
+                    if ((long) operand1.scale() - operand2.scale() < 0)
+                        return strInfinityError;
+                    result = BigDecimal.ZERO;
                 }
             } else
                 throw new IllegalArgumentException("In collapseOps, invalid operator...");
+            //an exponent that doesn't fit in an int can't be parsed again
+            if ((long) result.precision() - 1 - result.scale() > Integer.MAX_VALUE)
+                return strInfinityError;
             //save cut out the old str and save in the result
             str = str.substring(0, mat.start()) + result + str.substring(mat.end());
 

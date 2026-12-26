@@ -63,6 +63,9 @@ public class CalcActivity extends AppCompatActivity
     private ResultListFragment mResultListFrag;   //scroll-able history
     private EditTextDisplay mDisplay;      //main display
     private ViewPager2 mUnitTypeViewPager;         //controls and displays UnitType
+    //attached to the pager by setupUnitTypePager, null if not attached
+    private ViewPager2.OnPageChangeCallback mUnitTypePageCallback;
+    private TabLayoutMediator mUnitTypeTabMediator;
     private DynamicTextView mResultPreview;   //Result preview
     private UnitSearchDialogBuilder mSearchDialogBuilder; // Unit search dialog
 
@@ -107,7 +110,9 @@ public class CalcActivity extends AppCompatActivity
             if (updateResult != null) updateScreen(updateResult);
         });
         mViewModel.getSelectUnitEvent().observe(this, event -> {
-            if (event != null) selectUnitAtUnitArrayPos(event.unitPos(), event.unitTypeKey());
+            if (event == null) return;
+            mViewModel.clearSelectUnitEvent();
+            selectUnitAtUnitArrayPos(event.unitPos(), event.unitTypeKey());
         });
 
         //main result display
@@ -204,9 +209,14 @@ public class CalcActivity extends AppCompatActivity
     }
 
     private void setupUnitTypePager() {
+        detachUnitTypePager();
+        //the new pager selects its page again
+        mViewModel.setPageWaitingForUnit(false);
+
         //if we have no Unit Types selected from settings, don't show Units view
         if (mCalc.getUnitTypeSize() == 0) {
             setUnitViewVisibility(UnitVisibility.HIDDEN);
+            mBinding.unitPager.setAdapter(null);
             return;
         } else {
             setUnitViewVisibility(UnitVisibility.VISIBLE);
@@ -222,28 +232,45 @@ public class CalcActivity extends AppCompatActivity
             @NonNull
             @Override
             public Fragment createFragment(int pos) {
-                return ConvKeysFragment.newInstance(pos);
+                return ConvKeysFragment.newInstance(mCalc.getUnitTypeKey(pos));
+            }
+
+            //the pager restores fragments by item ID after a rotation, so the ID
+            //must not change when the user hides other unit types
+            @Override
+            public long getItemId(int pos) {
+                return getUnitTypeItemId(pos);
+            }
+
+            @Override
+            public boolean containsItem(long itemId) {
+                for (int pos = 0; pos < getItemCount(); pos++)
+                    if (getItemId(pos) == itemId) return true;
+                return false;
             }
         });
 
         mBinding.unitTypeTitles.setVisibility(View.VISIBLE);
 
-        new TabLayoutMediator(mBinding.unitTypeTitles, mUnitTypeViewPager,
-                (tab, pos) -> tab.setText(mCalc.getUnitTypeName(pos % mCalc.getUnitTypeSize()))
-        ).attach();
+        mUnitTypeTabMediator = new TabLayoutMediator(mBinding.unitTypeTitles, mUnitTypeViewPager,
+                (tab, pos) -> tab.setText(mCalc.getUnitTypeName(pos % mCalc.getUnitTypeSize())));
+        mUnitTypeTabMediator.attach();
 
         //need to tell calc when a new UnitType page is selected
-        mUnitTypeViewPager.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
+        mUnitTypePageCallback = new ViewPager2.OnPageChangeCallback() {
             @Override
             public void onPageSelected(int pos) {
                 // clear unit selection from current Unit Type before switching
                 mCalc.getCurrUnitType().clearUnitSelection();
 
                 //update the calc with current UnitType selection
+                boolean isTypeChanged = pos != mCalc.getUnitTypePos();
                 mCalc.setCurrentUnitTypePos(pos);
 
-                //if we just switched to a dynamic unit, attempt an update
-                if (mCalc.getCurrUnitType().containsDynamicUnits())
+                //if we just switched to a dynamic unit, attempt an update (the
+                //pager also selects the current page after a resume, but
+                //onResume does the update in that case)
+                if (isTypeChanged && mCalc.getCurrUnitType().containsDynamicUnits())
                     mCalc.refreshAllDynamicUnits(false);
 
                 //clear selected unit from adjacent convert key fragment so you
@@ -256,11 +283,17 @@ public class CalcActivity extends AppCompatActivity
 
                 //if this change in UnitType was result of unit-ed result selection,
                 // select that unit
-                if (mViewModel.getUnitPosToSelectAfterScroll() != -1) {
-                    ConvKeysFragment frag = getConvKeyFrag(mUnitTypeViewPager.getCurrentItem());
-                    if (frag != null)
-                        frag.selectUnitAtUnitArrayPos(mViewModel.getUnitPosToSelectAfterScroll());
-                    mViewModel.clearUnitPosToSelectAfterScroll();
+                CalcViewModel.UnitSelectEvent pending = mViewModel.getUnitToSelectAfterScroll();
+                if (pending != null) {
+                    ConvKeysFragment frag = getConvKeyFrag(pos);
+                    //the user went to a different page before the scroll ended
+                    if (!pending.unitTypeKey().equals(mCalc.getUnitTypeKey(pos)))
+                        mViewModel.clearUnitToSelectAfterScroll();
+                    else if (frag != null)
+                        frag.selectPendingUnit();
+                    //the page doesn't exist yet, it selects the unit in onResume
+                    else
+                        mViewModel.setPageWaitingForUnit(true);
                 }
 
                 //clear out the unit in expression if it's now cleared
@@ -269,10 +302,27 @@ public class CalcActivity extends AppCompatActivity
                 //move the cursor to the right end (helps usability a bit)
                 mDisplay.setSelectionToEnd();
             }
-        });
+        };
+        mUnitTypeViewPager.registerOnPageChangeCallback(mUnitTypePageCallback);
 
         //set page back to the previously selected page
         mUnitTypeViewPager.setCurrentItem(mCalc.getUnitTypePos(), false);
+    }
+
+    /**
+     * Removes the page callback and the tabs from the unit pager. Without this,
+     * each setup adds one more callback, and the older callbacks clear the unit
+     * that the first one selected.
+     */
+    private void detachUnitTypePager() {
+        if (mUnitTypePageCallback != null) {
+            mBinding.unitPager.unregisterOnPageChangeCallback(mUnitTypePageCallback);
+            mUnitTypePageCallback = null;
+        }
+        if (mUnitTypeTabMediator != null) {
+            mUnitTypeTabMediator.detach();
+            mUnitTypeTabMediator = null;
+        }
     }
 
     /**
@@ -396,7 +446,8 @@ public class CalcActivity extends AppCompatActivity
         int visibleUnitTypeIndex = mCalc.getUnitTypeIndex(unitTypeKey);
 
         // if Unit Type is not displayed, update prefs to set it as displayed
-        if (visibleUnitTypeIndex == -1) {
+        boolean isPagerRebuilt = visibleUnitTypeIndex == -1;
+        if (isPagerRebuilt) {
             //load in Unit Type arrangement prefs
             SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences(this);
             HashSet<String> selections = new HashSet<>(sharedPref.getStringSet(
@@ -411,14 +462,28 @@ public class CalcActivity extends AppCompatActivity
 
             // update our unit pager to reflect updated prefs
             setupUnitTypePager();
+
+            //the pager starts an update only if the unit type changes, and a
+            //hidden unit type can still be the current one
+            if (visibleUnitTypeIndex == mCalc.getUnitTypePos()
+                    && mCalc.getCurrUnitType().containsDynamicUnits())
+                mCalc.refreshAllDynamicUnits(false);
         }
         //if not on right page, scroll there first
         if (visibleUnitTypeIndex != mUnitTypeViewPager.getCurrentItem()) {
-            mViewModel.setUnitPosToSelectAfterScroll(unitPos);
+            mViewModel.setUnitToSelectAfterScroll(unitPos, unitTypeKey);
             mUnitTypeViewPager.setCurrentItem(visibleUnitTypeIndex);
         } else {
             ConvKeysFragment frag = getConvKeyFrag(mUnitTypeViewPager.getCurrentItem());
-            if (frag != null) frag.selectUnitAtUnitArrayPos(unitPos);
+            if (frag != null && !isPagerRebuilt && !mViewModel.isPageWaitingForUnit())
+                frag.selectUnitAtUnitArrayPos(unitPos);
+            else {
+                //the page isn't open yet, so replace the unit that it waits for
+                mViewModel.setUnitToSelectAfterScroll(unitPos, unitTypeKey);
+                //a new pager selects its first page later, which clears the
+                //selected unit, so the page must not select the unit before that
+                mViewModel.setPageWaitingForUnit(!isPagerRebuilt);
+            }
         }
     }
 
@@ -509,8 +574,15 @@ public class CalcActivity extends AppCompatActivity
         //make sure we aren't trying to access an invalid page fragment
         if (pos < mUnitTypeViewPager.getAdapter().getItemCount() && pos >= 0) {
             return (ConvKeysFragment) getSupportFragmentManager()
-                    .findFragmentByTag("f" + pos);
+                    .findFragmentByTag("f" + getUnitTypeItemId(pos));
         } else return null;
+    }
+
+    /**
+     * Stable ID of the visible unit type at position pos, for the pager
+     */
+    private long getUnitTypeItemId(int pos) {
+        return mCalc.getUnitTypeKey(pos).hashCode();
     }
 
     /**
@@ -610,9 +682,13 @@ public class CalcActivity extends AppCompatActivity
         // determine if user changed the configuration of the Unit Types
         mCalc.setSelectedUnitTypes(selections);
 
+        //if the user left during a page scroll, don't select that unit later
+        mViewModel.clearUnitToSelectAfterScroll();
+
         setupUnitTypePager();
 
-        if (mCalc.getCurrUnitType().containsDynamicUnits())
+        //the position is -1 if the current unit type is hidden
+        if (mCalc.getUnitTypePos() != -1 && mCalc.getCurrUnitType().containsDynamicUnits())
             mCalc.refreshAllDynamicUnits(false);
 
         //only set display to Equate if no expression is there yet

@@ -47,18 +47,18 @@ public class UnitScalar extends Unit {
      * @return returns the expression string to be evaluated, will
      * contain something like 33*fromValue/toValue.  Will possibly
      * also include inversion for inverted units. For example, 33 min/mile
-     * to mph would be 1/33*...
+     * to mph would be 1/33*... Two inverted units cancel the inversion, so
+     * 8 min/mile to min/km is 8*1/(toValue/fromValue).
      */
     public String convertTo(Unit toUnit, String expressionToConvert) {
         String invertFrom = "";
         String invertTo = "";
 
-        if (isInverted())
+        boolean toInverted = ((UnitScalar) toUnit).isInverted();
+        if (isInverted() != toInverted)
             invertFrom = "1/";
-        if (((UnitScalar) toUnit).isInverted()) {
-            invertFrom = "1/";
+        if (toInverted)
             invertTo = "1/";
-        }
         return invertFrom + expressionToConvert + "*" + invertTo + "("
                 + toUnit.getValue() + "/" + getValue() + ")";
     }
