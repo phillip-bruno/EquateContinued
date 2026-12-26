@@ -118,7 +118,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
             //if this is a currency-type unit, enable a spin indicator so the
             //update progress can be shown in a corner without covering the
             //unit name, keeping the button usable during the update
-            if (mUnitType.containsDynamicUnits() && mUnitType.isUnitDynamic(i))
+            if (mUnitType.containsDynamicUnits())
                 ((SecondaryTextButton) button).setSpinIndicatorEnabled(true);
 
             //add to our list of convert buttons
@@ -202,6 +202,8 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
     }
 
     private void refreshButtonText(int buttonPos) {
+        //the code below does not refresh the button of the selected unit
+        refreshSpinIndicator(buttonPos);
         if (mUnitType.isUnitSelected()) {
             if (buttonPos != mUnitType.getCurrUnitButtonPos()) {
                 // fixes a bug - make sure fragment is loaded before getting resources
@@ -226,12 +228,7 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
             return;
         displayText = textPrefix + displayText;
 
-        //during a dynamic unit update, spin the corner indicator instead of
-        //replacing the unit name with "Updating", so the buttons remain
-        //readable and usable with the previous rates
-        if (mUnitType.containsDynamicUnits() && mUnitType.isUnitDynamic(buttonPos))
-            ((SecondaryTextButton) mConvButton.get(buttonPos))
-                    .setSpinning(mUnitType.isUpdating());
+        refreshSpinIndicator(buttonPos);
 
         Button button = mConvButton.get(buttonPos);
 
@@ -244,6 +241,17 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
         //to be called once
         if (mMoreButton != null)
             mMoreButton.setHovered(!textPrefix.equals(""));
+    }
+
+    /**
+     * During a dynamic unit update, spin the corner indicator instead of
+     * replacing the unit name with "Updating", so the buttons remain readable
+     * and usable with the previous rates
+     */
+    private void refreshSpinIndicator(int buttonPos) {
+        if (buttonPos < mNumConvButtons && mUnitType.containsDynamicUnits())
+            ((SecondaryTextButton) mConvButton.get(buttonPos))
+                    .setSpinning(mUnitType.isUpdating() && mUnitType.isUnitDynamic(buttonPos));
     }
 
     /**

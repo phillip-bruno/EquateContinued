@@ -40,6 +40,7 @@ import com.wolfcola.equatecontinued.view.CalcActivity
 import com.wolfcola.equatecontinued.view.CalcViewModel
 import com.wolfcola.equatecontinued.view.ConvKeysFragment
 import org.hamcrest.Matchers.allOf
+import com.wolfcola.equatecontinued.view.SpinIndicators
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -502,6 +503,43 @@ class UnitConversionBehaviorTest {
 
         calc.updates.release()
         assertFalse(currency.isUpdating)
+    }
+
+    private fun spinningUnits(): List<String> {
+        val spinning = ArrayList<String>()
+        fun collect(view: View) {
+            if (SpinIndicators.isSpinning(view))
+                spinning.add((view as android.widget.TextView).text.toString())
+            if (view is android.view.ViewGroup)
+                for (i in 0 until view.childCount) collect(view.getChildAt(i))
+        }
+        calc.onActivity { collect(it.findViewById(R.id.unit_pager)) }
+        return spinning
+    }
+
+    @Test
+    fun updateIndicator_stopsOnTheSelectedUnit() {
+        calc.updates.hold = true
+        selectUnitType("Currency")
+        longClickButton(R.id.nine_button)
+        assertTrue("EUR" in spinningUnits())
+        clickUnit("EUR")
+
+        calc.updates.release()
+        idleMain()
+        assertEquals(emptyList<String>(), spinningUnits())
+    }
+
+    @Test
+    fun updateIndicator_stopsWhenTheHistoricalDollarTakesTheButton() {
+        calc.updates.hold = true
+        selectUnitType("Currency")
+        longClickButton(R.id.nine_button)
+        longClickUnit("EUR")
+        typeInSearch("1975")
+        clickSearchResult("Dollars in 1975")
+        assertTrue("CAD" in spinningUnits())
+        assertFalse(spinningUnits().any { "1975" in it })
     }
 
     @Test

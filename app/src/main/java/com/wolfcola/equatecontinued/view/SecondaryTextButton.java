@@ -7,6 +7,7 @@ import android.graphics.Paint;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 
+import androidx.annotation.VisibleForTesting;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.color.MaterialColors;
@@ -112,6 +113,11 @@ class SecondaryTextButton extends androidx.appcompat.widget.AppCompatButton {
         invalidate();
     }
 
+
+    @VisibleForTesting
+    boolean isSpinning() {
+        return mSpinning;
+    }
 
     @Override
     protected void onDetachedFromWindow() {
