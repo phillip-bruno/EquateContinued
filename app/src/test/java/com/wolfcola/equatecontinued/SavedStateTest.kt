@@ -85,6 +85,32 @@ class SavedStateTest {
         assertEquals(12, result.queryUnitPos)
     }
 
+    /** Old button positions, with names that are different from the current names. */
+    private fun assertRepairedPosition(savedName: String, expectedName: String) {
+        val calc = load {
+            getJSONArray("result_list").getJSONObject(1).apply {
+                put("unit_type_key", "key_currency")
+                put("query_unit", 1).put("answer_unit", 1)
+                put("query_unit_text", savedName).put("answer_unit_text", savedName)
+            }
+        }
+        val result = calc.resultList[1]
+        for (pos in listOf(result.queryUnitPos, result.answerUnitPos))
+            assertEquals(expectedName, calc.currency().getUnitPosInUnitArray(pos).toString())
+    }
+
+    @Test
+    fun releasedFile_repairsPositionOfHistoricalDollarWithOtherYear() =
+        assertRepairedPosition("USD [1975]", "USD [1990]")
+
+    @Test
+    fun releasedFile_repairsPositionsOfRenamedCurrencies() {
+        assertRepairedPosition("ANS", "NEO")
+        assertRepairedPosition("MIOTA", "IOTA")
+        assertRepairedPosition("GNT", "GLM")
+        assertRepairedPosition("ANG", "XCG")
+    }
+
     @Test
     fun saveAndLoad_keepsAllSections() {
         val calc = saveAndLoad(load(fixture))

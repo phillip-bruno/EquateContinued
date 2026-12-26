@@ -143,8 +143,12 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
                         + " " + getText(R.string.word_to) + ":";
 
                 pickUnit(title, title, pickedPos -> {
+                    //the swap can move the selected unit, so remove the highlight
+                    //before the swap and show the selection again after it
+                    clearButtonSelection();
                     mUnitType.swapUnits(buttonPos, pickedPos);
-                    refreshButtonText(buttonPos);
+                    clearButtonSelection();
+                    colorSelectedButton();
                 });
                 //consume the event so the release does not also select the unit
                 return true;

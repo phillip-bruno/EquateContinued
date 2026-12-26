@@ -12,8 +12,15 @@ import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.Map;
 
 public class Result {
+    /**
+     * Currency symbols that changed after version 1 of the saved file
+     */
+    private static final Map<String, String> RENAMED_UNITS = Map.of(
+            "ANS", "NEO", "MIOTA", "IOTA", "GNT", "GLM", "ANG", "XCG");
+
     private static final String JSON_QUERY = "query";
     private static final String JSON_ANSWER = "answer";
     private static final String JSON_QUERY_UNIT = "query_unit";
@@ -177,8 +184,21 @@ public class Result {
     private static int repairUnitPosition(UnitType unitType, String name, int oldPos) {
         Unit oldUnit = unitType.getUnitPosInUnitArray(oldPos);
         if (oldUnit != null && oldUnit.toString().equals(name)) return oldPos;
-        int pos = unitType.findUnitPosInUnitArray(unitType.getUnit(name));
-        return pos == -1 ? oldPos : pos;
+        int pos = unitType.findUnitPosInUnitArray(
+                unitType.getUnit(RENAMED_UNITS.getOrDefault(name, name)));
+        if (pos != -1) return pos;
+
+        //the name of a historical unit contains the year, which can be different now
+        for (int i = 0; i < unitType.size(); i++) {
+            Unit unit = unitType.getUnitPosInUnitArray(i);
+            if (unit.isHistorical() && removeYear(unit.toString()).equals(removeYear(name)))
+                return i;
+        }
+        return oldPos;
+    }
+
+    private static String removeYear(String name) {
+        return name.replaceFirst(" \\[\\d+]$", "");
     }
 
     private String formatDate(Long ld) {

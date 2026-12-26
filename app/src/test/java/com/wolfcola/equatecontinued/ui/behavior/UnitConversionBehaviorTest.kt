@@ -11,6 +11,7 @@ import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDescendantOfA
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withSubstring
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -263,6 +264,48 @@ class UnitConversionBehaviorTest {
         clickUnit("SAT")
         // fixed ratio, independent of downloaded rates
         assertExpression("100,000,000 SAT")
+    }
+
+    @Test
+    fun swapOfSelectedUnit_removesItsHighlight() {
+        fun assertNotHighlighted() = calc.onActivity { a ->
+            val pager = a.findViewById<View>(R.id.unit_pager)
+            val buttons = ArrayList<View>()
+            pager.findViewsWithText(buttons, "SAT", View.FIND_VIEWS_WITH_TEXT)
+            assertEquals(1, buttons.size)
+            assertFalse(buttons[0].isSelected)
+        }
+        selectUnitType("Currency")
+        clickUnit("CHF")
+        longClickUnit("CHF")
+        typeInSearch("sato")
+        clickSearchResult("Satoshi")
+
+        // CHF is still the selected unit, but it has no button now
+        assertUnitVisibleWithArrow("SAT")
+        assertNotHighlighted()
+        clickButtons("CC")
+        assertNotHighlighted()
+    }
+
+    @Test
+    fun swapWithSelectedHiddenUnit_showsItsNameAndHighlight() {
+        selectUnitType("Currency")
+        onView(allOf(withId(R.id.convert_button10), withText("More…"), isDisplayed()))
+            .perform(click())
+        idleMain()
+        typeInSearch("sato")
+        clickSearchResult("Satoshi")
+
+        // the long press text starts with an arrow, because a unit is selected
+        onView(allOf(withSubstring("CHF"), isDescendantOfA(withId(R.id.unit_pager)), isDisplayed()))
+            .perform(androidx.test.espresso.action.ViewActions.longClick())
+        idleMain()
+        typeInSearch("sato")
+        clickSearchResult("Satoshi")
+
+        onView(allOf(withText("SAT"), isDescendantOfA(withId(R.id.unit_pager)), isDisplayed()))
+            .check(matches(androidx.test.espresso.matcher.ViewMatchers.isSelected()))
     }
 
     @Test
