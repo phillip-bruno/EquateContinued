@@ -21,8 +21,6 @@ public class AnimatedHoldButton extends SecondaryTextButton {
     protected float mSecAdditionalYOffset = getContext().getResources().
             getDimensionPixelSize(R.dimen.button_secondary_text_additional_offset_y);
 
-    private OnClickListener mClickListen = null;
-    private OnLongClickListener mLongClickListen = null;
     private OnExtraLongClickListener mExtraLongClickListener = null;
     private Handler mColorHoldHandler;
     private boolean mLongClickPerformed = false;
@@ -58,7 +56,7 @@ public class AnimatedHoldButton extends SecondaryTextButton {
 
             //color the button black for a second and perform long click operation
             if (mHoldInc == NUM_COLOR_CHANGES) {
-                longClickButton();
+                performLongClick();
                 mLongClickPerformed = true;
                 setBackgroundColor(mAccentColor);
                 //only post again so it runs to catch the final bit of code
@@ -140,7 +138,7 @@ public class AnimatedHoldButton extends SecondaryTextButton {
                 if (mColorHoldHandler == null) return true;
                 //a cancelled touch (eg drawer swipe) shouldn't count as a click
                 if (!mLongClickPerformed && event.getAction() == MotionEvent.ACTION_UP)
-                    clickButton();
+                    performClick();
 
                 mLongClickPerformed = false;
                 mWaitingForExtraLongClick = false;
@@ -154,22 +152,6 @@ public class AnimatedHoldButton extends SecondaryTextButton {
                 break;
         }
         return true;
-    }
-
-    /**
-     * Calls listener's onClick, which gets setup by code controlling button
-     */
-    private void clickButton() {
-        if (mClickListen != null)
-            mClickListen.onClick(this);
-    }
-
-    /**
-     * Calls listener's onLongClick, which gets setup by code controlling button
-     */
-    private void longClickButton() {
-        if (mLongClickListen != null)
-            mLongClickListen.onLongClick(this);
     }
 
     private void extraLongClickButton() {
@@ -187,16 +169,6 @@ public class AnimatedHoldButton extends SecondaryTextButton {
     public void setPrimaryText(CharSequence text) {
         super.setText(text);
         mPrimaryText = text.toString();
-    }
-
-    @Override
-    public void setOnClickListener(OnClickListener l) {
-        mClickListen = l;
-    }
-
-    @Override
-    public void setOnLongClickListener(OnLongClickListener l) {
-        mLongClickListen = l;
     }
 
     public void setOnExtraLongClickListener(OnExtraLongClickListener l) {

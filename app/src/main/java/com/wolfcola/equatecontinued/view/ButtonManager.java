@@ -129,13 +129,15 @@ public class ButtonManager {
         if (buttonId == R.id.clear_button) return "c";
         if (buttonId == R.id.open_para_button) return "(";
         if (buttonId == R.id.close_para_button) return ")";
-        if (buttonId == R.id.backspace_button) return "b";
         return "";
     }
 
     private static void setupBackspaceHold(ActivityCalcBinding b, Callback callback) {
         final Context context = b.getRoot().getContext();
         final Drawable normalDrawable = b.backspaceButton.getBackground();
+        //only accessibility services and keyboards use the click listener, because
+        //the touch listener consumes all touches
+        b.backspaceButton.setOnClickListener(view -> callback.onButtonPressed("b"));
         b.backspaceButton.setOnTouchListener(new View.OnTouchListener() {
             private static final int NUM_COLOR_CHANGES = 10;
             private final int BACKSPACE_REPEAT = ViewUtils.getLongClickTimeout(context);
@@ -170,6 +172,7 @@ public class ButtonManager {
             public boolean onTouch(View view, MotionEvent event) {
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
+                        view.setPressed(true);
                         callback.onButtonPressed("b");
 
                         mView = view;
@@ -182,6 +185,7 @@ public class ButtonManager {
                         break;
                     case MotionEvent.ACTION_UP:
                     case MotionEvent.ACTION_CANCEL:
+                        view.setPressed(false);
                         if (mColorHoldHandler == null) return true;
                         view.setBackground(normalDrawable);
 
@@ -189,7 +193,7 @@ public class ButtonManager {
                         mColorHoldHandler = null;
                         break;
                 }
-                return false;
+                return true;
             }
         });
     }

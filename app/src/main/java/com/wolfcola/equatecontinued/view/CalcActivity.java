@@ -618,6 +618,7 @@ public class CalcActivity extends AppCompatActivity
      */
     private void setupDrawerBackHandling() {
         DrawerLayout drawer = mDrawerBinding.getRoot();
+        drawer.setDrawerTitle(GravityCompat.START, getString(R.string.desc_navigation_drawer));
         OnBackPressedCallback closeDrawer = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {

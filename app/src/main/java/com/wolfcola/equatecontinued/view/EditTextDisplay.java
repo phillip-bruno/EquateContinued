@@ -10,6 +10,7 @@ import android.graphics.Paint;
 import android.text.InputType;
 import android.util.AttributeSet;
 import android.util.TypedValue;
+import android.view.accessibility.AccessibilityNodeInfo;
 
 import com.google.android.material.color.MaterialColors;
 import com.wolfcola.equatecontinued.Calculator;
@@ -201,6 +202,17 @@ public class EditTextDisplay extends androidx.appcompat.widget.AppCompatEditText
             // measured for the original (larger) size.
             setTextSize(TypedValue.COMPLEX_UNIT_PX, targetSize);
         }
+    }
+
+
+    /**
+     * Gives the display a label without hiding the expression. A content
+     * description would replace the expression in a screen reader.
+     */
+    @Override
+    public void onInitializeAccessibilityNodeInfo(AccessibilityNodeInfo info) {
+        super.onInitializeAccessibilityNodeInfo(info);
+        info.setHintText(getContext().getString(R.string.desc_expression_display));
     }
 
 

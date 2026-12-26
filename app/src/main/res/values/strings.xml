@@ -21,7 +21,8 @@
     <!-- Accessibility content descriptions -->
     <string name="desc_backspace">Backspace</string>
     <string name="desc_expression_display">Calculator expression</string>
-    <string name="desc_result_preview">Result preview</string>
+    <string name="desc_result_history">Result history</string>
+    <string name="desc_navigation_drawer">Navigation menu</string>
     <string name="desc_unit_pager">Unit conversion selector</string>
     <string name="desc_unit_type_tabs">Unit type tabs</string>
     <string name="desc_settings_back">Back</string>

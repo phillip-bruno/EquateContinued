@@ -55,7 +55,6 @@
                 android:layout_marginLeft="@dimen/ResultPaddingLeft"
                 android:layout_marginEnd="@dimen/ResultPadding"
                 android:layout_marginRight="@dimen/ResultPadding"
-                android:contentDescription="@string/desc_result_preview"
                 android:gravity="end"
                 android:paddingLeft="@dimen/ResultPrevPadding"
                 android:paddingRight="@dimen/ResultPrevPadding"
@@ -78,7 +77,6 @@
             android:layout_marginEnd="@dimen/ResultPadding"
             android:layout_marginRight="@dimen/ResultPadding"
             android:background="?attr/colorSurface"
-            android:contentDescription="@string/desc_expression_display"
             android:fontFamily="sans-serif-medium"
             android:gravity="end|bottom"
             android:inputType="textNoSuggestions"
@@ -105,6 +103,7 @@
             android:id="@+id/unit_type_titles"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/desc_unit_type_tabs"
             app:tabGravity="fill"
             app:tabMode="scrollable"
             app:tabTextAppearance="@style/TextAppearance.UnitTab" />
