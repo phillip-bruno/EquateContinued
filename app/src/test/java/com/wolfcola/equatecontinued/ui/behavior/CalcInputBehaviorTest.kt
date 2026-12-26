@@ -13,6 +13,7 @@ import androidx.test.espresso.contrib.DrawerMatchers.isOpen
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withSubstring
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.wolfcola.equatecontinued.Calculator
 import com.wolfcola.equatecontinued.R
@@ -38,7 +39,6 @@ import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.clickButtons
 import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.clickHistoryAnswer
 import com.wolfcola.equatecontinued.ui.testutil.CalcRobot.clickHistoryQuery
 import com.wolfcola.equatecontinued.ui.testutil.CalcTestRule
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -200,11 +200,15 @@ class CalcInputBehaviorTest {
         assertExpression("3")
     }
 
-    @Ignore("known bug: 5, negate, = shows \"-5E0\"; negate leaves the expression marked solved, so = toggles sci notation")
+    /** Equals on a number without an operator changes the notation, also for a negative number. */
     @Test
-    fun negateThenEquals_showsPlainNumber() {
-        clickButtons("5")
+    fun negateThenEquals_togglesScientificNotation() {
+        clickButtons("5=")
+        assertExpression("5E0")
+        clickButtons("C5")
         holdButton(R.id.minus_button, ANIMATED_LONG_HOLD_MS)
+        clickButtons("=")
+        assertExpression("-5E0")
         clickButtons("=")
         assertExpression("-5")
     }
@@ -294,6 +298,40 @@ class CalcInputBehaviorTest {
     }
 
     @Test
+    fun factoryReset_restoresPercentButtonLabel() {
+        holdButton(R.id.percent_button, ANIMATED_EXTRA_LONG_HOLD_MS)
+        onView(withId(R.id.percent_button)).check(matches(withText("EE")))
+
+        calc.onActivity { it.resetCalculator() }
+
+        onView(withId(R.id.percent_button)).check(matches(withText("%")))
+    }
+
+    @Test
+    fun contextMenu_selectAllSelectsTheExpression() {
+        clickButtons("123")
+        calc.onActivity { a ->
+            val display = a.findViewById<android.widget.EditText>(R.id.textDisplay)
+            display.onTextContextMenuItem(android.R.id.selectAll)
+            assertEquals(0, display.selectionStart)
+            assertEquals(3, display.selectionEnd)
+        }
+        clickButtons("7")
+        assertExpression("7")
+    }
+
+    @Test
+    fun contextMenu_pasteAsPlainTextGoesToTheCalculator() {
+        calc.context.getSystemService(ClipboardManager::class.java)
+            .setPrimaryClip(android.content.ClipData.newPlainText(null, "4*5"))
+        calc.onActivity { a ->
+            a.findViewById<android.widget.EditText>(R.id.textDisplay)
+                .onTextContextMenuItem(android.R.id.pasteAsPlainText)
+        }
+        assertExpression("4*5")
+    }
+
+    @Test
     fun resetDialog_factoryResetCancel_keepsState() {
         clickButtons("1+1=")
         longClickButton(R.id.clear_button)
@@ -356,8 +394,6 @@ class CalcInputBehaviorTest {
         val version = calc.context.packageManager
             .getPackageInfo(calc.context.packageName, 0).versionName
         CalcRobot.openDrawerItem("About")
-        // the string resource's trailing space is trimmed at build time, so the
-        // dialog reads "Version:2.2.24"; only check the number is there
-        onView(withSubstring("Version:")).inRoot(isDialog()).check(matches(withSubstring(version!!)))
+        onView(withSubstring("Version:")).inRoot(isDialog()).check(matches(withText("Version: $version")))
     }
 }

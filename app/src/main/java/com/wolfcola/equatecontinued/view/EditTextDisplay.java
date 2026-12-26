@@ -219,10 +219,16 @@ public class EditTextDisplay extends androidx.appcompat.widget.AppCompatEditText
                         mCalc);
                 break;
             case android.R.id.paste:
+            case android.R.id.pasteAsPlainText:
                 ClipboardHelper.paste(getContext(), mCalc);
                 break;
             case android.R.id.copy:
+            case android.R.id.selectAll:
+            case android.R.id.shareText:
                 consumed = super.onTextContextMenuItem(id);
+                break;
+            //ignore the other actions (for example undo), because they change the
+            //text but not the calculator
         }
         //update the view with calc's selection and text
         updateTextFromCalc();

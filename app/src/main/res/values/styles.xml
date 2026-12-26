@@ -20,6 +20,9 @@
         <item name="colorOutline">@color/md_theme_outline</item>
         <item name="colorSurfaceContainerHigh">@color/md_theme_surfaceContainerHigh</item>
         <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerLowest</item>
+        <!-- Text buttons in dialogs read this color. The view inflater below does not
+             apply the Material overlay that sets it. -->
+        <item name="colorOnContainer">?attr/colorPrimary</item>
         <item name="viewInflaterClass">androidx.appcompat.app.AppCompatViewInflater</item>
     </style>
 

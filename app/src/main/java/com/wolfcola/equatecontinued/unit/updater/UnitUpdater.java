@@ -107,9 +107,9 @@ public class UnitUpdater {
     private void onUpdateFinished(UnitType ut, boolean forced, ErrorCause error) {
         if (error == null) {
             ut.setLastUpdateTime(new Date());
-            CharSequence text = mContext.getText(R.string.update_at);
-            if (forced) text = mContext.getText(R.string.update_forced);
-            ViewUtils.toastLong(text + ut.getLastUpdateTime().toString(), mContext);
+            ViewUtils.toastLong(mContext.getString(
+                    forced ? R.string.update_forced : R.string.update_at,
+                    ut.getLastUpdateTime().toString()), mContext);
         } else {
             // something went wrong with the update, toast the user more info
             switch (error) {

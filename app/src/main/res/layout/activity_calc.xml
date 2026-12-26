@@ -151,7 +151,8 @@
             style="@style/CalcButton.Operator"
             android:adjustViewBounds="false"
             android:contentDescription="@string/desc_backspace"
-            android:src="@drawable/ic_action_backspace" />
+            android:src="@drawable/ic_action_backspace"
+            android:tint="@drawable/accent_button_text_color" />
     </LinearLayout>
 
     <!-- Button row 2: 7, 8, 9, × -->

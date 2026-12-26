@@ -43,7 +43,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Ignore
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -255,23 +254,19 @@ class UnitConversionBehaviorTest {
         typeInSearch("sato")
         clickSearchResult("Satoshi")
 
-        // Satoshi took CHF's button (shown with an arrow: the long press also
-        // selected CHF, see knownBug_longPressUnitDoesNotSelectIt)
-        assertUnitVisibleWithArrow("SAT")
+        // Satoshi took CHF's button
+        assertUnitVisible("SAT")
         onView(allOf(withText("CHF"), isDescendantOfA(withId(R.id.unit_pager)), isDisplayed()))
             .check(androidx.test.espresso.assertion.ViewAssertions.doesNotExist())
 
-        // the release of the long press also selects the unit (see knownBug test), so clear first
-        clickButtons("CC")
         clickUnit("BTC")
         clickUnit("SAT")
         // fixed ratio, independent of downloaded rates
         assertExpression("100,000,000 SAT")
     }
 
-    @Ignore("known bug: ConvKeysFragment's long-click listener returns false, so releasing a long press also clicks (selects) the unit")
     @Test
-    fun knownBug_longPressUnitDoesNotSelectIt() {
+    fun longPressUnit_doesNotSelectIt() {
         selectUnitType("Currency")
         longClickUnit("CHF")
         androidx.test.espresso.Espresso.pressBack()
@@ -529,11 +524,8 @@ class UnitConversionBehaviorTest {
         assertEquals(1, calc.updates.countStarted)
     }
 
-    // ---- known bugs carried over from the old suite's TODOs -----------------
-
-    @Ignore("known bug: selecting a unit after a solve on another tab doesn't show the convert prompt")
     @Test
-    fun knownBug_unitAfterTabSwitchAndSolve() {
+    fun unitAfterTabSwitchAndSolve_showsConvertPrompt() {
         clickButtons("C12345")
         selectUnitType("Temp")
         clickButtons("26")

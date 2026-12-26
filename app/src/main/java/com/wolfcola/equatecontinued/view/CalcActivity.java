@@ -22,11 +22,8 @@ import androidx.annotation.VisibleForTesting;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.pm.PackageInfoCompat;
-import androidx.core.graphics.Insets;
 import androidx.core.view.GravityCompat;
-import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
@@ -82,11 +79,7 @@ public class CalcActivity extends AppCompatActivity
 
         // Apply system bar insets as padding to the calculator content root so it
         // is never obscured by the status bar or navigation bar.
-        ViewCompat.setOnApplyWindowInsetsListener(mBinding.getRoot(), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        ViewUtils.padForSystemBars(mBinding.getRoot());
 
         this.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
 
@@ -190,11 +183,8 @@ public class CalcActivity extends AppCompatActivity
             }
 
             @Override
-            public void onPercentButtonSwapped(AnimatedHoldButton button, String newMain, String newSec) {
+            public void onPercentButtonSwapped(String newMain) {
                 ViewUtils.toastLong(getString(R.string.button_changed_to, newMain), CalcActivity.this);
-                button.setPrimaryText(newMain);
-                button.setSecondaryText(newSec);
-                button.invalidate();
             }
         });
 
@@ -387,6 +377,7 @@ public class CalcActivity extends AppCompatActivity
         editor.clear();
         editor.apply();
 
+        ButtonManager.refreshPercentButton(mBinding, mCalc);
         setupUnitTypePager();
 
         updateScreen(true);
@@ -612,8 +603,7 @@ public class CalcActivity extends AppCompatActivity
 
             new MaterialAlertDialogBuilder(this)
                     .setTitle(getText(R.string.about_title))
-                    .setMessage(getText(R.string.about_version) + version +
-                            "\n\n" + getText(R.string.about_message))
+                    .setMessage(getString(R.string.about_version, version))
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
         }

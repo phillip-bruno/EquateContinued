@@ -4,7 +4,12 @@ import android.content.Context;
 import android.text.Html;
 import android.text.Spanned;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Toast;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 import com.wolfcola.equatecontinued.R;
 
@@ -38,6 +43,17 @@ public class ViewUtils {
 
     public static Spanned fromHtml(String html) {
         return Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY);
+    }
+
+    /**
+     * Keeps the contents of view clear of the status bar and the navigation bar
+     */
+    static void padForSystemBars(View view) {
+        ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
     }
 
     /**

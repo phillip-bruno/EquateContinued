@@ -6,6 +6,7 @@ import static com.wolfcola.equatecontinued.ResourceArrayParser.getUnitTypeNameAr
 
 import android.os.Bundle;
 
+import androidx.core.view.WindowCompat;
 import androidx.preference.MultiSelectListPreference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceScreen;
@@ -13,6 +14,7 @@ import androidx.preference.PreferenceScreen;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.wolfcola.equatecontinued.R;
+import com.wolfcola.equatecontinued.databinding.ActivitySettingsBinding;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -26,13 +28,20 @@ public class SettingsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Enable edge-to-edge display -- must be called before setContentView
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
         super.onCreate(savedInstanceState);
+        ActivitySettingsBinding binding = ActivitySettingsBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        ViewUtils.padForSystemBars(binding.getRoot());
+        binding.settingsToolbar.setNavigationOnClickListener(v -> finish());
 
         //after a rotation the fragment manager restores the fragment, and an open
         //dialog keeps a reference to it, so don't replace it
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction()
-                    .replace(android.R.id.content, new PrefsFragment()).commit();
+                    .replace(R.id.settings_container, new PrefsFragment()).commit();
         }
     }
 

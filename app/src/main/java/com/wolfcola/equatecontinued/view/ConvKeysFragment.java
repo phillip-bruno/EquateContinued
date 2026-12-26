@@ -174,7 +174,8 @@ public class ConvKeysFragment extends Fragment implements OnConvertKeyUpdateFini
                         refreshButtonText(buttonPos);
                     });
                 }
-                return false;
+                //consume the event so the release does not also select the unit
+                return true;
             });
         }
         return binding.getRoot();

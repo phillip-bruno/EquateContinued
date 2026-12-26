@@ -27,7 +27,7 @@ public class ButtonManager {
         void onDrawerRequested();
         void onUnitViewToggle();
         void onRefreshDynamicUnits();
-        void onPercentButtonSwapped(AnimatedHoldButton button, String newMain, String newSec);
+        void onPercentButtonSwapped(String newMain);
     }
 
     /**
@@ -44,8 +44,7 @@ public class ButtonManager {
                 b.openParaButton, b.closeParaButton,
         };
 
-        b.percentButton.setPrimaryText(calc.mPreferences.getPercentButMain());
-        b.percentButton.setSecondaryText(calc.mPreferences.getPercentButSec());
+        refreshPercentButton(b, calc);
 
         for (int i = 0; i < buttons.length; i++) {
             final Button button = buttons[i];
@@ -98,13 +97,23 @@ public class ButtonManager {
                         String sec = calc.mPreferences.getPercentButSec();
                         calc.mPreferences.setPercentButMain(sec);
                         calc.mPreferences.setPercentButSec(main);
-                        callback.onPercentButtonSwapped(ahb, sec, main);
+                        refreshPercentButton(b, calc);
+                        callback.onPercentButtonSwapped(sec);
                     }
                 });
             }
         }
 
         setupBackspaceHold(b, callback);
+    }
+
+    /**
+     * Shows the current percent and EE preference on the percent button
+     */
+    public static void refreshPercentButton(ActivityCalcBinding b, Calculator calc) {
+        b.percentButton.setPrimaryText(calc.mPreferences.getPercentButMain());
+        b.percentButton.setSecondaryText(calc.mPreferences.getPercentButSec());
+        b.percentButton.invalidate();
     }
 
     private static String resolveClickValue(int buttonId, Calculator calc) {

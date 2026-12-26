@@ -1,6 +1,7 @@
 package com.wolfcola.equatecontinued.view;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
@@ -14,6 +15,7 @@ import android.widget.ListView;
 
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.android.material.color.MaterialColors;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.wolfcola.equatecontinued.R;
 import com.wolfcola.equatecontinued.unit.Unit;
@@ -108,6 +110,8 @@ public class UnitSearchDialogBuilder {
         final ListView listView = new ListView(context);
 
         filterEditText.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_search_white, 0, 0, 0);
+        filterEditText.setCompoundDrawableTintList(ColorStateList.valueOf(MaterialColors.getColor(
+                context, com.google.android.material.R.attr.colorOnSurfaceVariant, 0)));
         filterEditText.setInputType(InputType.TYPE_CLASS_TEXT);
         filterEditText.setHint(hint);
 
@@ -136,7 +140,7 @@ public class UnitSearchDialogBuilder {
             }
         });
 
-        builder.setNegativeButton("cancel", (dialog, which) -> dialog.dismiss());
+        builder.setNegativeButton(android.R.string.cancel, null);
 
         mAlertDialog = builder.create();
 

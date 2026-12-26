@@ -24,6 +24,7 @@
     <string name="desc_result_preview">Result preview</string>
     <string name="desc_unit_pager">Unit conversion selector</string>
     <string name="desc_unit_type_tabs">Unit type tabs</string>
+    <string name="desc_settings_back">Back</string>
     <string name="desc_app_logo">Equate Continued logo</string>
 
     <!-- Toast messages -->
@@ -60,8 +61,7 @@
     <string name="word_button">button</string>
 
     <string name="about_title">About Equate</string>
-    <string name="about_version">Version: </string>
-    <string name="about_message"> </string>
+    <string name="about_version">Version: %1$s</string>
 
     <string name="click_another_unit">Click a different unit to perform a conversion</string>
 
@@ -70,8 +70,8 @@
     <string name="reset_factory">Calculator factory reset</string>
     <string name="reset_factory_msg">Warning, factory reset will clear all history, preferences, and restore the calculator to its original state. Proceed?</string>
 
-    <string name="update_at">Updated at </string>
-    <string name="update_forced">FORCED update at </string>
+    <string name="update_at">Updated at %1$s</string>
+    <string name="update_forced">FORCED update at %1$s</string>
 
     <string name="update_error_internet">Update error: no internet connection</string>
     <string name="update_error_parsing">Update error: XML parsing error</string>
